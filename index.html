@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Agent — أدواتك</title>
+<meta name="theme-color" content="#080d0c">
+<meta name="description" content="أدوات ذكاء اصطناعي تسميها انت وتكلّمها. شغالة على جهازك.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Agent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#080d0c; --bg2:#0c1413; --card:#111b19; --card2:#16211f;
+  --line:#1f2d2a; --line2:#2a3b37;
+  --tx:#eaf5f2; --tx2:#93a8a3; --tx3:#61756f;
+  --acc:#16e3ab; --acc2:#0fbf8f; --accSoft:rgba(22,227,171,.12);
+  --danger:#ff6b6b; --warn:#ffc857;
+  --r:16px; --r2:12px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:var(--bg); color:var(--tx);
+  font-family:"Segoe UI","Noto Kufi Arabic","Tahoma",system-ui,-apple-system,sans-serif;
+  direction:rtl; overscroll-behavior-y:none;
+  font-size:16px; line-height:1.6;
+}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;position:relative}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+
+/* ---------- header ---------- */
+.hdr{
+  position:sticky;top:0;z-index:20;background:rgba(8,13,12,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  padding:14px 16px 12px;display:flex;align-items:center;gap:12px;
+}
+.hdr .ttl{flex:1;min-width:0}
+.hdr h1{margin:0;font-size:19px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr .sub{margin:2px 0 0;font-size:12.5px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{
+  width:40px;height:40px;border-radius:12px;border:1px solid var(--line2);
+  background:var(--card);display:grid;place-items:center;font-size:19px;color:var(--tx);
+  flex:0 0 auto;transition:.15s;
+}
+.iconbtn:active{background:var(--card2);transform:scale(.96)}
+.iconbtn.acc{background:var(--acc);border-color:var(--acc);color:#05231c;font-weight:700}
+
+/* ---------- scroll area ---------- */
+.scroll{flex:1;overflow-y:auto;padding:14px 16px 108px;-webkit-overflow-scrolling:touch}
+.sec-t{font-size:12px;color:var(--tx3);margin:4px 2px 10px;letter-spacing:.3px}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:14px;margin-bottom:10px;transition:.15s;
+}
+.card:active{background:var(--card2)}
+.tool{display:flex;align-items:center;gap:12px;cursor:pointer}
+.tool .av{
+  width:44px;height:44px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;
+  background:var(--accSoft);border:1px solid rgba(22,227,171,.28);color:var(--acc);
+  font-weight:700;font-size:17px;
+}
+.tool .body{flex:1;min-width:0}
+.tool .nm{font-weight:700;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool .meta{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap}
+.tool .prev{color:var(--tx3);font-size:12.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 8px;border-radius:999px;
+  background:var(--card2);border:1px solid var(--line2);color:var(--tx2);white-space:nowrap;
+}
+.chip.acc{background:var(--accSoft);border-color:rgba(22,227,171,.3);color:var(--acc)}
+.chip.dim{color:var(--tx3)}
+
+/* ---------- empty state ---------- */
+.empty{
+  border:1px dashed var(--line2);border-radius:var(--r);padding:22px 16px;text-align:center;background:var(--bg2);
+}
+.empty .big{font-size:30px;margin-bottom:8px}
+.empty h3{margin:0 0 6px;font-size:16px}
+.empty p{margin:0 0 14px;color:var(--tx2);font-size:13.5px;line-height:1.7}
+.empty .steps{text-align:right;color:var(--tx2);font-size:13px;margin:0 auto 14px;max-width:330px;padding:0 0 0 0;list-style:none}
+.empty .steps li{margin-bottom:6px;padding-right:22px;position:relative}
+.empty .steps li:before{content:attr(data-n);position:absolute;right:0;top:1px;width:16px;height:16px;border-radius:50%;background:var(--accSoft);color:var(--acc);font-size:10.5px;display:grid;place-items:center;border:1px solid rgba(22,227,171,.3)}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 16px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);
+  color:var(--tx);font-weight:600;font-size:14.5px;transition:.15s;
+}
+.btn:active{transform:scale(.98);opacity:.9}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#05231c}
+.btn.wide{width:100%}
+.btn.danger{color:var(--danger);border-color:rgba(255,107,107,.35);background:rgba(255,107,107,.08)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;pointer-events:none}
+
+/* ---------- form ---------- */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:var(--tx2);margin-bottom:6px}
+.field .hint{font-size:11.5px;color:var(--tx3);margin-top:5px;line-height:1.5}
+.inp{
+  width:100%;padding:12px 14px;border-radius:12px;background:var(--bg2);
+  border:1px solid var(--line2);color:var(--tx);outline:none;transition:.15s;
+}
+.inp:focus{border-color:var(--acc2);background:#0a1211}
+textarea.inp{min-height:92px;resize:none;line-height:1.6}
+select.inp{appearance:none;padding-left:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2393a8a3' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center;background-size:12px 8px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.note{font-size:12.5px;color:var(--tx2);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;line-height:1.7}
+.note b{color:var(--tx)}
+.note.ok{border-color:rgba(22,227,171,.35);color:#bdf6e6}
+.note.err{border-color:rgba(255,107,107,.35);color:#ffb3b3}
+
+/* ---------- chat ---------- */
+.chat{position:fixed;inset:0;z-index:10;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg)}
+.msgs{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:11px 13px;border-radius:14px;font-size:14.5px;line-height:1.75;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}
+.msg.me{align-self:flex-start;background:var(--acc);color:#05231c;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.ai.err{border-color:rgba(255,107,107,.4);color:#ffb3b3}
+.msg .who{display:block;font-size:10.5px;opacity:.7;margin-bottom:3px}
+.typing{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;gap:5px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--tx3);animation:bl 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.composer{
+  flex:0 0 auto;background:rgba(8,13,12,.96);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  display:flex;gap:8px;align-items:flex-end;
+}
+.composer textarea{
+  flex:1;min-height:44px;max-height:120px;padding:11px 14px;border-radius:14px;
+  background:var(--card);border:1px solid var(--line2);color:var(--tx);outline:none;resize:none;line-height:1.5;
+}
+.composer textarea:focus{border-color:var(--acc2)}
+.send{
+  width:44px;height:44px;border-radius:14px;background:var(--acc);color:#05231c;font-size:19px;
+  display:grid;place-items:center;flex:0 0 auto;font-weight:700;
+}
+.send:disabled{opacity:.4}
+
+/* ---------- bottom nav ---------- */
+.nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:30;max-width:520px;margin:0 auto;
+  background:rgba(10,16,15,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--tx3);font-size:11px}
+.nav button .ic{font-size:19px;line-height:1}
+.nav button.on{color:var(--acc)}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:88px;z-index:99;
+  background:#1d2b28;border:1px solid var(--line2);color:var(--tx);padding:10px 16px;border-radius:12px;
+  font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;max-width:88vw;text-align:center;
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- sheet (modal) ---------- */
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet .inner{
+  background:var(--bg2);border:1px solid var(--line2);border-bottom:0;border-radius:18px 18px 0 0;
+  width:100%;max-width:520px;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .2s ease-out;
+}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 4px;font-size:17px}
+.sheet p{margin:0 0 16px;color:var(--tx2);font-size:13.5px;line-height:1.7}
+@media (min-width:560px){
+  body{background:#050908}
+  #app{border-left:1px solid var(--line);border-right:1px solid var(--line);min-height:100vh}
+}
+
+/* ---------- group chat extras ---------- */
+.msg .who{display:block;font-size:10.5px;opacity:.7;margin-bottom:3px}
+.msg.ai .who{font-size:11px;font-weight:700;opacity:1;margin-bottom:5px;color:var(--acc)}
+.msg.ai .who-tool{font-weight:400;color:var(--tx3);font-size:10px;margin-right:6px}
+.msg.sum{border-color:rgba(22,227,171,.45);background:rgba(22,227,171,.07)}
+.typing{align-items:center}
+.typing .who-typing{font-size:11.5px;color:var(--tx2);margin-right:8px}
+.iconbtn[disabled]{opacity:.28;pointer-events:none}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+
+<script>
+window.AIAGENT_PWA = true;
+/* ================= AI Agent — core ================= */
+const LS_KEY = 'aiagent.v3';
+const LS_OLD = 'aiagent.v2';
+const APP_VERSION = '3.0.0';
+
+/* ---- providers: add more here later ---- */
+const PROVIDERS = {
+  gemini: {
+    id: 'gemini',
+    label: 'Gemini',
+    keyHint: 'مفتاح Gemini من Google AI Studio',
+    keyUrl: 'https://aistudio.google.com/apikey',
+    models: [
+      { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen · سريع وشغال كل يوم' },
+      { id: 'gemini-4-neon',     label: 'Gemini 4 Neon · أذكى وأسرع في المهام' },
+      { id: 'gemini-4-carbon',   label: 'Gemini 4 Carbon · الأقوى في التفكير' },
+      { id: 'gemini-3.8-flash',  label: 'Gemini 3.8 Flash · الجيل السابق' },
+      { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite · الأرخص' }
+    ],
+    defaultModel: 'gemini-4-hydrogen'
+  }
+};
+
+const DEFAULT_STATE = {
+  version: 3,
+  settings: { key: '', model: 'gemini-4-hydrogen', temperature: 0.8 },
+  tools: [],    // { id, name, provider, model, instructions, createdAt }
+  groups: []    // { id, name, toolIds:[], names:{toolId:name}, summaryToolId, messages:[] }
+};
+
+let state = null;
+let ui = { view: 'home', groupId: null, toolId: null, editingId: null, busy: false, banner: '', pending: [] };
+
+/* ---------- storage ---------- */
+function migrate(old) {
+  const tools = (old.tools || []).map(t => ({
+    id: t.id, name: t.name, provider: t.provider || 'gemini',
+    model: t.model || 'gemini-4-hydrogen', instructions: t.instructions || '',
+    createdAt: t.createdAt || Date.now()
+  }));
+  const groups = (old.tools || []).filter(t => t.messages && t.messages.length).map(t => ({
+    id: 'g' + t.id,
+    name: t.name,
+    toolIds: [t.id],
+    names: {},
+    summaryToolId: null,
+    createdAt: t.createdAt || Date.now(),
+    messages: t.messages.map(m => ({
+      role: m.role === 'user' ? 'user' : 'tool',
+      toolId: m.role === 'user' ? null : t.id,
+      name: t.name, text: m.text, ts: m.ts, error: !!m.error
+    }))
+  }));
+  return { version: 3, settings: Object.assign({}, DEFAULT_STATE.settings, old.settings || {}), tools: tools, groups: groups };
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      return {
+        version: 3,
+        settings: Object.assign({}, DEFAULT_STATE.settings, s.settings || {}),
+        tools: Array.isArray(s.tools) ? s.tools : [],
+        groups: Array.isArray(s.groups) ? s.groups : []
+      };
+    }
+    const oldRaw = localStorage.getItem(LS_OLD);
+    if (oldRaw) {
+      const m = migrate(JSON.parse(oldRaw));
+      localStorage.setItem(LS_KEY, JSON.stringify(m));
+      return m;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch (e) { toast('مساحة التخزين اتملّت — اعمل نسخة احتياطية'); }
+}
+function uid(p) { return (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+
+function toolById(id) { return state.tools.find(t => t.id === id) || null; }
+function groupById(id) { return state.groups.find(g => g.id === id) || null; }
+function providerOf(tool) { return PROVIDERS[(tool && tool.provider) || 'gemini'] || PROVIDERS.gemini; }
+function modelOf(tool) {
+  const p = providerOf(tool);
+  return (tool && tool.model) || state.settings.model || p.defaultModel;
+}
+function nameIn(group, tool) {
+  if (!group || !tool) return '';
+  return (group.names && group.names[tool.id]) || tool.name;
+}
+function groupMembers(group) {
+  return (group.toolIds || []).map(id => toolById(id)).filter(Boolean);
+}
+function groupsOfTool(id) {
+  return state.groups.filter(g => (g.toolIds || []).indexOf(id) >= 0);
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const MODEL_SHORT = {
+  'gemini-4-hydrogen': '4 Hydrogen',
+  'gemini-4-neon': '4 Neon',
+  'gemini-4-carbon': '4 Carbon',
+  'gemini-3.8-flash': '3.8 Flash',
+  'gemini-3.5-flash-lite': '3.5 Flash-Lite'
+};
+function modelShort(id) {
+  if (MODEL_SHORT[id]) return MODEL_SHORT[id];
+  return String(id || '').replace(/^gemini-/, '');
+}
+function arCount(n, one, two, few, many) {
+  n = Number(n) || 0;
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return n + ' ' + few;
+  return n + ' ' + many;
+}
+function maskKey(k) {
+  if (!k) return '';
+  return '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 ' + k.slice(-4);
+}
+
+/* ---------- ui helpers ---------- */
+let toastTimer = null;
+function toast(msg) {
+  let el = document.getElementById('toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
+}
+function closeSheet() {
+  const s = document.getElementById('sheet');
+  if (s) s.remove();
+}
+function sheet(html) {
+  closeSheet();
+  const d = document.createElement('div');
+  d.className = 'sheet'; d.id = 'sheet';
+  d.innerHTML = '<div class="inner">' + html + '</div>';
+  d.addEventListener('click', e => { if (e.target === d) closeSheet(); });
+  document.body.appendChild(d);
+  return d;
+}
+
+/* ---------- navigation ---------- */
+function nav(view, opts) {
+  opts = opts || {};
+  ui.view = view;
+  ['groupId', 'toolId', 'editingId'].forEach(k => { if (opts[k] !== undefined) ui[k] = opts[k]; });
+  ui.pending = [];
+  history.pushState({ view: view, groupId: ui.groupId, toolId: ui.toolId, editingId: ui.editingId }, '');
+  render();
+}
+window.addEventListener('popstate', e => {
+  const st = e.state || {};
+  ui.view = st.view || 'home';
+  ui.groupId = st.groupId || null;
+  ui.toolId = st.toolId || null;
+  ui.editingId = st.editingId || null;
+  ui.pending = [];
+  closeSheet();
+  render();
+});
+
+/* ---------- Gemini API ---------- */
+function apiError(status, data) {
+  const msg = (data && data.error && data.error.message) || '';
+  const st = (data && data.error && data.error.status) || '';
+  if (status === 400 && /API key|API_KEY/i.test(msg + st)) return 'المفتاح غلط. راجع المفتاح في الإعدادات.';
+  if (status === 403) return 'المفتاح مش مسموح له بالموديل ده. جرّب موديل تاني أو مفتاح تاني.';
+  if (status === 404) return 'الموديل مش موجود للمفتاح ده. اختار موديل تاني من إعدادات الأداة.';
+  if (status === 429) return 'وصلت لحد الاستخدام المجاني دلوقتي. استنى شوية وجرّب تاني.';
+  if (status >= 500) return 'سيرفر Gemini واقع دلوقتي. جرّب بعد دقيقة.';
+  return 'حصل خطأ (' + status + ')' + (msg ? ': ' + msg.slice(0, 160) : '');
+}
+
+async function geminiChat(model, key, system, messages, temperature) {
+  const contents = messages
+    .filter(m => m.role === 'user' || m.role === 'model')
+    .slice(-30)
+    .map(m => ({ role: m.role, parts: [{ text: m.text }] }));
+  const body = {
+    contents: contents,
+    generationConfig: {
+      temperature: Number(temperature) >= 0 ? Number(temperature) : 0.8,
+      maxOutputTokens: 4096
+    }
+  };
+  if (system && system.trim()) body.systemInstruction = { parts: [{ text: system.trim() }] };
+
+  let res;
+  try {
+    res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' +
+      encodeURIComponent(model) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body)
+    });
+  } catch (e) {
+    throw new Error('مفيش اتصال بالإنترنت، أو الاتصال اتقطع. جرّب تاني.');
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  if (!res.ok) throw new Error(apiError(res.status, data));
+  if (!data) throw new Error('رد غير مفهوم من السيرفر. جرّب تاني.');
+
+  const cand = (data.candidates || [])[0];
+  const blocked = data.promptFeedback && data.promptFeedback.blockReason;
+  if (blocked) throw new Error('الطلب اترفض من فلتر الأمان. جرّب تصيغه بطريقة تانية.');
+  const text = cand && cand.content && cand.content.parts
+    ? cand.content.parts.map(p => p.text || '').join('').trim()
+    : '';
+  if (!text) {
+    const fr = cand && cand.finishReason;
+    if (fr === 'SAFETY') throw new Error('الرد اترفض من فلتر الأمان. جرّب تصيغه بطريقة تانية.');
+    if (fr === 'MAX_TOKENS') throw new Error('الرد طويل أوي واتقطع. جرّب تقسم السؤال.');
+    throw new Error('مفيش رد فاضي. جرّب تاني.');
+  }
+  return text;
+}
+
+function hasKey() { return !!(state.settings.key && state.settings.key.trim()); }
+
+/* ---------- group transcript → per-member contents ---------- */
+function contentsFor(group, toolId) {
+  const out = [];
+  (group.messages || []).forEach(m => {
+    if (m.role === 'summary') return;
+    let role, text;
+    if (m.role === 'user') { role = 'user'; text = m.text; }
+    else if (m.toolId === toolId) { role = 'model'; text = m.text; }
+    else { role = 'user'; text = '[' + (m.name || 'عضو') + ']: ' + m.text; }
+    const last = out[out.length - 1];
+    if (last && last.role === role) last.parts[0].text += '\n\n' + text;
+    else out.push({ role: role, parts: [{ text: text }] });
+  });
+  if (!out.length || out[out.length - 1].role !== 'user') {
+    out.push({ role: 'user', parts: [{ text: '(كمّل من غير سؤال جديد)' }] });
+  }
+  return out;
+}
+
+function contentsForSummary(group, toolId) {
+  const lines = (group.messages || []).map(m => {
+    if (m.role === 'user') return 'المستخدم: ' + m.text;
+    if (m.role === 'summary') return null;
+    return (m.name || 'عضو') + ': ' + m.text;
+  }).filter(Boolean);
+  return [{ role: 'user', parts: [{ text: 'المحادثة:\n\n' + lines.join('\n\n') }] }];
+}
+
+const SUMMARY_SYSTEM = 'انت مدير الجلسة. اقرأ المحادثة اللي فاتت واكتب خلاصة قصيرة بالعربي المصري: أهم ٣ نقاط، وأي قرار أو خطوة جاية، من غير مقدمات ولا تكرار.';
+
+/* ================= AI Agent — views ================= */
+
+function navBar(active) {
+  const item = (view, ic, label) =>
+    '<button data-act="go" data-view="' + view + '" class="' + (active === view ? 'on' : '') + '">' +
+    '<span class="ic">' + ic + '</span>' + label + '</button>';
+  return '<nav class="nav">' + item('home', '◈', 'المجموعات') + item('tools', '✦', 'الأدوات') + item('settings', '⚙', 'الإعدادات') + '</nav>';
+}
+
+/* ---------------- GROUPS HOME ---------------- */
+function homeView() {
+  const n = state.groups.length;
+  const msgs = state.groups.reduce((a, g) => a + (g.messages ? g.messages.length : 0), 0);
+  let h = '<header class="hdr"><div class="ttl"><h1>AI Agent</h1><div class="sub">' +
+    (n ? arCount(n, 'مجموعة واحدة', 'مجموعتين', 'مجموعات', 'مجموعة') + ' · ' + arCount(msgs, 'رسالة واحدة', 'رسالتين', 'رسائل', 'رسالة') : 'لسه مفيش مجموعات') +
+    '</div></div><button class="iconbtn acc" data-act="new-group" aria-label="مجموعة جديدة">+</button></header>';
+
+  h += '<div class="scroll">';
+  if (ui.banner === 'install') {
+    h += '<div class="card" style="border-color:rgba(22,227,171,.35);background:rgba(22,227,171,.06)">' +
+      '<div style="display:flex;align-items:center;gap:10px">' +
+      '<div style="flex:1;font-size:13.5px;line-height:1.6">خلّيه تطبيق على شاشتك: أيقونة لوحدها ومن غير شريط المتصفح.</div>' +
+      '<button class="btn pri" data-act="install" style="padding:9px 12px;font-size:13px">ثبّت</button></div></div>';
+  }
+  if (!hasKey()) {
+    h += '<div class="card" style="border-color:rgba(255,200,87,.35);background:rgba(255,200,87,.06)">' +
+      '<div style="font-size:13.5px;line-height:1.7">محتاج مفتاح Gemini مرة واحدة بس. <b style="color:var(--warn)">من غيره مفيش ردود.</b></div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="go" data-view="settings">حط المفتاح</button>' +
+      '<button class="btn ghost" data-act="keyhelp">هات مفتاح مجاني</button></div></div>';
+  }
+
+  if (!n) {
+    h += '<div class="empty"><div class="big" style="color:var(--acc)">✦</div><h3>اعمل أول مجموعة</h3>' +
+      '<p>المجموعة فيها أكتر من أداة، وكل واحدة باسم انت اخترته. تكتب رسالة واحدة، كلهم يردوا في نفس الشات، وبعدهم واحد يكتب الخلاصة لو حبيت.</p>' +
+      '<ul class="steps">' +
+      '<li data-n="1">ضيف أدواتك من تاب «الأدوات»</li>' +
+      '<li data-n="2">دوس <b>+</b> واعمل مجموعة وسمّيها</li>' +
+      '<li data-n="3">ضيف للأداة اسم في المجموعة (اختياري)</li>' +
+      '<li data-n="4">اكتب رسالة واحدة وكلهم يردوا</li>' +
+      '</ul>' +
+      '<button class="btn pri wide" data-act="new-group">اعمل مجموعة</button></div>';
+  } else {
+    h += '<div class="sec-t">مجموعاتك</div>';
+    state.groups.forEach(g => {
+      const members = groupMembers(g);
+      const last = g.messages && g.messages.length ? g.messages[g.messages.length - 1] : null;
+      h += '<div class="card tool" data-act="open-group" data-id="' + g.id + '">' +
+        '<div class="av">◈</div>' +
+        '<div class="body"><div class="nm">' + esc(g.name) + '</div>' +
+        '<div class="meta">' + members.slice(0, 3).map(m =>
+          '<span class="chip acc">' + esc(nameIn(g, m)) + '</span>').join('') +
+          (members.length > 3 ? '<span class="chip dim">+' + (members.length - 3) + '</span>' : '') +
+          (members.length ? '' : '<span class="chip dim">مفيش أدوات</span>') +
+          (g.summaryToolId ? '<span class="chip dim">خلاصة</span>' : '') +
+        '</div>' +
+        '<div class="prev">' + (last ? esc((last.role === 'user' ? 'انت: ' : (last.name || '') + ': ') + String(last.text).slice(0, 60)) : 'ابدأ الكلام') + '</div>' +
+        '</div></div>';
+    });
+    h += '<button class="btn wide" data-act="new-group" style="margin-top:4px">+ مجموعة جديدة</button>';
+  }
+  h += '</div>' + navBar('home');
+  return h;
+}
+
+/* ---------------- TOOLS LIST ---------------- */
+function toolsView() {
+  let h = '<header class="hdr"><div class="ttl"><h1>الأدوات</h1><div class="sub">' +
+    (state.tools.length ? arCount(state.tools.length, 'أداة واحدة', 'أداتين', 'أدوات', 'أداة') + ' جاهزة' : 'ضيف أدواتك') +
+    '</div></div><button class="iconbtn acc" data-act="new-tool" aria-label="أداة جديدة">+</button></header>' +
+    '<div class="scroll">';
+  if (!state.tools.length) {
+    h += '<div class="empty"><div class="big" style="color:var(--acc)">✦</div><h3>مفيش أدوات لسه</h3>' +
+      '<p>الأداة = اسم من عندك + موديل Gemini + تعليمات ثابتة. بعدها تضيفها في أي مجموعة.</p>' +
+      '<button class="btn pri wide" data-act="new-tool">أضف أول أداة</button></div>';
+  } else {
+    state.tools.forEach(t => {
+      const p = providerOf(t);
+      const gs = groupsOfTool(t.id);
+      h += '<div class="card tool" data-act="edit-tool" data-id="' + t.id + '">' +
+        '<div class="av">✦</div><div class="body"><div class="nm">' + esc(t.name) + '</div>' +
+        '<div class="meta"><span class="chip acc" dir="ltr">' + esc(p.label) + '</span>' +
+        '<span class="chip dim" dir="ltr">' + esc(modelShort(modelOf(t))) + '</span>' +
+        '<span class="chip dim">' + (gs.length ? arCount(gs.length, 'مجموعة واحدة', 'مجموعتين', 'مجموعات', 'مجموعة') : 'مش في مجموعة') + '</span></div>' +
+        (t.instructions ? '<div class="prev">' + esc(t.instructions.slice(0, 60)) + '</div>' : '') +
+        '</div></div>';
+    });
+    h += '<button class="btn wide" data-act="new-tool" style="margin-top:4px">+ أداة جديدة</button>';
+  }
+  h += '</div>' + navBar('tools');
+  return h;
+}
+
+/* ---------------- TOOL EDIT ---------------- */
+function toolEditView() {
+  const t = ui.editingId ? toolById(ui.editingId) : null;
+  const isNew = !t;
+  const provId = t ? (t.provider || 'gemini') : 'gemini';
+  const prov = PROVIDERS[provId];
+  const model = t ? modelOf(t) : (state.settings.model || prov.defaultModel);
+  let h = '<header class="hdr"><button class="iconbtn" data-act="back" aria-label="رجوع">→</button>' +
+    '<div class="ttl"><h1>' + (isNew ? 'أداة جديدة' : 'تعديل الأداة') + '</h1>' +
+    '<div class="sub">' + (isNew ? 'اسم من عندك + الأداة اللي ورا الاسم' : esc(t.name)) + '</div></div></header>' +
+    '<div class="scroll">';
+
+  h += '<div class="field"><label>اسم الأداة</label>' +
+    '<input class="inp" id="f-name" value="' + esc(t ? t.name : '') + '" placeholder="مثال: اسيستنت ماركتنج" autocomplete="off">' +
+    '<div class="hint">ده الاسم الافتراضي. تقدر تغيّره جوّه كل مجموعة لوحدها.</div></div>';
+
+  h += '<div class="field"><label>الأداة اللي ورا الاسم</label><select class="inp" id="f-prov">' +
+    Object.keys(PROVIDERS).map(k => '<option value="' + k + '"' + (k === provId ? ' selected' : '') + '>' + PROVIDERS[k].label + '</option>').join('') +
+    '</select><div class="hint">اسم الأداة الحقيقية بيبان تحت اسمك في الشات.</div></div>';
+
+  h += '<div class="field"><label>الموديل</label><select class="inp" id="f-model">' +
+    prov.models.map(m => '<option value="' + m.id + '"' + (m.id === model ? ' selected' : '') + '>' + esc(m.label) + '</option>').join('') +
+    '</select><div class="hint">Hydrogen مناسب لكل يوم. Carbon لو محتاج تفكير أعمق.</div></div>';
+
+  h += '<div class="field"><label>تعليمات ثابتة (اختياري)</label>' +
+    '<textarea class="inp" id="f-instr" placeholder="مثال: انت مساعد ماركتنج. ردودك قصيرة وعملية، وبلغة مصرية بسيطة.">' + esc(t ? t.instructions || '' : '') + '</textarea>' +
+    '<div class="hint">بتتبعت مع كل رسالة من الأداة دي.</div></div>';
+
+  if (!isNew) {
+    const gs = groupsOfTool(t.id);
+    h += '<div class="note" style="margin-bottom:14px">موجودة في: ' +
+      (gs.length ? gs.map(g => esc(g.name)).join(' · ') : 'مفيش مجموعة') + '</div>';
+  }
+  h += '<button class="btn pri wide" data-act="save-tool">' + (isNew ? 'أضف الأداة' : 'حفظ التعديل') + '</button>';
+  if (!isNew) {
+    h += '<div style="height:10px"></div><button class="btn danger wide" data-act="del-tool">حذف الأداة</button>';
+  }
+  h += '<div style="height:24px"></div></div>';
+  return h;
+}
+
+/* ---------------- GROUP CHAT ---------------- */
+function groupChatView() {
+  const g = groupById(ui.groupId);
+  if (!g) { ui.view = 'home'; return homeView(); }
+  const members = groupMembers(g);
+  let h = '<div class="chat">' +
+    '<header class="hdr"><button class="iconbtn" data-act="back" aria-label="رجوع">→</button>' +
+    '<div class="ttl"><h1>' + esc(g.name) + '</h1>' +
+    '<div class="sub">' + (members.length ? members.map(m => esc(nameIn(g, m))).join(' · ') : 'مفيش أدوات في المجموعة') + '</div></div>' +
+    '<button class="iconbtn" data-act="group-settings" aria-label="إعدادات المجموعة">⚙</button></header>';
+
+  h += '<div class="msgs" id="msgs">';
+  const msgs = g.messages || [];
+  if (!msgs.length) {
+    h += '<div class="empty" style="margin-top:8px"><div class="big" style="color:var(--acc)">◈</div>' +
+      '<h3>' + (members.length ? 'المجموعة جاهزة' : 'ضيف أدوات للمجموعة') + '</h3>' +
+      '<p>' + (members.length
+        ? 'اكتب رسالة واحدة و' + arCount(members.length, 'أداة واحدة هترد', 'الأداتين هيردوا', 'الأدوات هيردوا', 'أداة هترد') + ' في نفس الشات.<br>مثال: «اعملوا خطة أسبوع لمتجر ملابس على انستجرام»'
+        : 'من ⚙ فوق: ضيف الأدوات اللي عايزها في المجموعة.') + '</p></div>';
+  }
+  msgs.forEach(m => { h += msgHtml(g, m); });
+  if (ui.pending && ui.pending.length) {
+    h += '<div class="typing"><i></i><i></i><i></i><span class="who-typing">' + esc(ui.pending[0]) + ' بيكتب…</span></div>';
+  }
+  h += '</div>';
+
+  h += '<div class="composer">' +
+    '<textarea id="inp" rows="1" placeholder="' + (members.length ? 'اكتب رسالة للمجموعة…' : 'ضيف أدوات الأول…') + '"></textarea>' +
+    '<button class="send" data-act="send" aria-label="إرسال">↑</button></div></div>';
+  return h;
+}
+
+function msgHtml(g, m) {
+  if (m.role === 'user') return '<div class="msg me">' + esc(m.text) + '</div>';
+  const isSum = m.role === 'summary';
+  const t = m.toolId ? toolById(m.toolId) : null;
+  const real = t ? providerOf(t).label + ' ' + modelShort(modelOf(t)) : '';
+  return '<div class="msg ai' + (m.error ? ' err' : '') + (isSum ? ' sum' : '') + '">' +
+    '<span class="who">' + (isSum ? 'خلاصة · ' : '') + esc(m.name || '') +
+    (real ? ' <span class="who-tool" dir="ltr">' + esc(real) + '</span>' : '') + '</span>' +
+    esc(m.text) + '</div>';
+}
+
+/* ---------------- GROUP SETTINGS ---------------- */
+function groupSettingsView() {
+  const g = groupById(ui.groupId);
+  if (!g) { ui.view = 'home'; return homeView(); }
+  const members = groupMembers(g);
+  let h = '<header class="hdr"><button class="iconbtn" data-act="back" aria-label="رجوع">→</button>' +
+    '<div class="ttl"><h1>إعدادات المجموعة</h1><div class="sub">' + esc(g.name) + '</div></div></header>' +
+    '<div class="scroll">';
+
+  h += '<div class="field"><label>اسم المجموعة</label>' +
+    '<input class="inp" id="g-name" value="' + esc(g.name) + '" placeholder="مثال: فريق ماركتنج" autocomplete="off"></div>';
+
+  h += '<div class="sec-t">أعضاء المجموعة (' + members.length + ')</div>';
+  if (!members.length) {
+    h += '<div class="note" style="margin-bottom:10px">مفيش أدوات. ضيف واحدة تحت.</div>';
+  }
+  members.forEach((m, i) => {
+    const p = providerOf(m);
+    h += '<div class="card" style="padding:12px;margin-bottom:8px">' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+      '<div class="av" style="width:34px;height:34px;border-radius:11px;font-size:13px;flex:0 0 auto">✦</div>' +
+      '<div style="flex:1;min-width:0">' +
+      '<div style="font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(nameIn(g, m)) + '</div>' +
+      '<div class="meta"><span class="chip acc" dir="ltr">' + esc(p.label) + '</span>' +
+      '<span class="chip dim" dir="ltr">' + esc(modelShort(modelOf(m))) + '</span>' +
+ '</div></div>' +
+      '<button class="iconbtn" style="width:30px;height:30px;font-size:14px" data-act="rename-member" data-id="' + m.id + '" aria-label="تغيير الاسم">✎</button>' +
+      '<button class="iconbtn" style="width:30px;height:30px;font-size:14px" data-act="move-member" data-id="' + m.id + '" data-dir="-1" aria-label="فوق"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+      '<button class="iconbtn" style="width:30px;height:30px;font-size:14px" data-act="move-member" data-id="' + m.id + '" data-dir="1" aria-label="تحت"' + (i === members.length - 1 ? ' disabled' : '') + '>↓</button>' +
+      '<button class="iconbtn" style="width:30px;height:30px;font-size:14px;color:var(--danger)" data-act="remove-member" data-id="' + m.id + '" aria-label="شيل">✕</button>' +
+      '</div></div>';
+  });
+  h += '<button class="btn wide" data-act="add-member" style="margin-top:2px">+ ضيف أداة للمجموعة</button>';
+
+  h += '<div class="sec-t">الخلاصة في الآخر</div>';
+  h += '<div class="card"><div class="field" style="margin:0"><label>مين يكتب الخلاصة؟</label>' +
+    '<select class="inp" id="g-summary">' +
+    '<option value="">مفيش خلاصة</option>' +
+    members.map(m => '<option value="' + m.id + '"' + (g.summaryToolId === m.id ? ' selected' : '') + '>' + esc(nameIn(g, m)) + '</option>').join('') +
+    '</select><div class="hint">لو اخترت واحدة، بتكتب خلاصة قصيرة بعد ما كل الأعضاء يردّوا.</div></div></div>';
+
+  h += '<button class="btn pri wide" data-act="save-group">حفظ الإعدادات</button>';
+  h += '<div style="height:10px"></div><button class="btn wide" data-act="clear-group">امسح المحادثة</button>';
+  h += '<div style="height:10px"></div><button class="btn danger wide" data-act="del-group">حذف المجموعة</button>';
+  h += '<div style="height:24px"></div></div>';
+  return h;
+}
+
+/* ---------------- SETTINGS ---------------- */
+function settingsView() {
+  const k = state.settings.key || '';
+  let h = '<header class="hdr"><button class="iconbtn" data-act="back" aria-label="رجوع">→</button>' +
+    '<div class="ttl"><h1>الإعدادات</h1><div class="sub">المفتاح والموديل والنسخ الاحتياطي</div></div></header>' +
+    '<div class="scroll">';
+
+  h += '<div class="sec-t">مفتاح Gemini</div>';
+  h += '<div class="card">';
+  h += '<div class="field"><label>المفتاح</label>' +
+    '<input class="inp" id="f-key" type="password" value="' + esc(k) + '" placeholder="الصق المفتاح هنا" autocomplete="off" spellcheck="false">' +
+    '<div class="hint">بيتخزن على جهازك بس، ومش بيتبعت لأي حاجة غير جوجل.</div></div>';
+  h += '<div class="row"><button class="btn" data-act="keyhelp">هات مفتاح مجاني</button>' +
+    '<button class="btn" data-act="test-key">اختبار المفتاح</button></div>';
+  h += '<div style="height:10px"></div><button class="btn pri wide" data-act="save-key">حفظ المفتاح</button>';
+  if (k) h += '<div class="hint" style="margin-top:8px;text-align:center">المفتاح المحفوظ: <span dir="ltr" style="font-family:monospace">' + esc(maskKey(k)) + '</span></div>';
+  h += '</div>';
+
+  h += '<div class="sec-t">الموديل الافتراضي للأدوات الجديدة</div>';
+  h += '<div class="card"><select class="inp" id="f-defmodel">' +
+    PROVIDERS.gemini.models.map(m => '<option value="' + m.id + '"' + (m.id === state.settings.model ? ' selected' : '') + '>' + esc(m.label) + '</option>').join('') +
+    '</select><div class="hint">تقدر تغيّر موديل أي أداة لوحدها من تعديل الأداة.</div></div>';
+
+  h += '<div class="sec-t">التطبيق</div>';
+  h += '<div class="card"><div style="font-size:13.5px;line-height:1.7;margin-bottom:10px">لو فتحت البرنامج من لينك استضافة، تقدر تثبّته على الشاشة الرئيسية ويشتغل بأيقونته لوحده.</div>' +
+    '<button class="btn wide" data-act="install">ثبّت التطبيق على الشاشة</button></div>';
+
+  h += '<div class="sec-t">نسخة احتياطية</div>';
+  h += '<div class="card"><div class="hint" style="margin:0 0 10px">كل حاجة (الأدوات والمجموعات والمحادثات والمفتاح) محفوظة على جهازك. خد نسخة قبل ما تغيّر موبايل أو تمسح بيانات المتصفح.</div>' +
+    '<div class="row"><button class="btn" data-act="export">تصدير نسخة</button>' +
+    '<button class="btn" data-act="import">استيراد نسخة</button></div>' +
+    '<input type="file" id="f-import" accept="application/json,.json" class="hide">' +
+    '<div style="height:10px"></div><button class="btn danger wide" data-act="wipe">مسح كل البيانات</button></div>';
+
+  h += '<div class="note" style="text-align:center">AI Agent v' + APP_VERSION + ' · شغال على جهازك</div>';
+  h += '<div style="height:16px"></div></div>' + navBar('settings');
+  return h;
+}
+
+/* ================= AI Agent — actions ================= */
+
+let deferredPrompt = null;
+
+function render() {
+  const app = document.getElementById('app');
+  if (ui.view === 'group') app.innerHTML = groupChatView();
+  else if (ui.view === 'groupSettings') app.innerHTML = groupSettingsView();
+  else if (ui.view === 'tools') app.innerHTML = toolsView();
+  else if (ui.view === 'toolEdit') app.innerHTML = toolEditView();
+  else if (ui.view === 'settings') app.innerHTML = settingsView();
+  else app.innerHTML = homeView();
+  window.scrollTo(0, 0);
+
+  const msgs = document.getElementById('msgs');
+  if (msgs) msgs.scrollTop = msgs.scrollHeight;
+
+  const ta = document.getElementById('inp');
+  if (ta) {
+    ta.addEventListener('input', () => {
+      ta.style.height = 'auto';
+      ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+    });
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) {
+        e.preventDefault();
+        doSend();
+      }
+    });
+  }
+  const imp = document.getElementById('f-import');
+  if (imp) imp.addEventListener('change', onImportFile);
+}
+
+function val(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+function back() { history.back(); }
+
+/* ---------- tools ---------- */
+function saveTool() {
+  const name = val('f-name').trim();
+  const provider = val('f-prov') || 'gemini';
+  const model = val('f-model') || PROVIDERS[provider].defaultModel;
+  const instructions = val('f-instr').trim();
+  if (!name) { toast('اكتب اسم الأداة الأول'); const f = document.getElementById('f-name'); if (f) f.focus(); return; }
+
+  if (ui.editingId) {
+    const t = toolById(ui.editingId);
+    if (!t) { nav('tools'); return; }
+    t.name = name; t.provider = provider; t.model = model; t.instructions = instructions;
+    save(); toast('اتحفظ التعديل'); nav('tools', { editingId: null });
+  } else {
+    const t = { id: uid('t'), name: name, provider: provider, model: model, instructions: instructions, createdAt: Date.now() };
+    state.tools.push(t);
+    save(); toast('الأداة اتضافت');
+    nav('tools', { editingId: null });
+  }
+}
+
+function deleteTool(id) {
+  const t = toolById(id);
+  if (!t) return;
+  const gs = groupsOfTool(id);
+  sheet('<h3>حذف «' + esc(t.name) + '»؟</h3><p>هتتشال من البرنامج' +
+    (gs.length ? ' ومن ' + gs.map(g => '«' + esc(g.name) + '»').join(' و') : '') + '، وكل رسايلها في المجموعات.</p>' +
+    '<div class="row"><button class="btn ghost" data-act="close-sheet">إلغاء</button>' +
+    '<button class="btn danger" data-act="confirm-del-tool" data-id="' + id + '">احذف</button></div>');
+}
+
+/* ---------- groups ---------- */
+function newGroup() {
+  const g = { id: uid('g'), name: 'مجموعة جديدة', toolIds: [], names: {}, summaryToolId: null, createdAt: Date.now(), messages: [] };
+  state.groups.push(g);
+  save();
+  nav('groupSettings', { groupId: g.id });
+}
+
+function saveGroup() {
+  const g = groupById(ui.groupId);
+  if (!g) return;
+  const name = val('g-name').trim();
+  if (!name) { toast('اكتب اسم المجموعة'); return; }
+  g.name = name;
+  const sum = val('g-summary');
+  g.summaryToolId = sum && (g.toolIds || []).indexOf(sum) >= 0 ? sum : null;
+  save(); toast('اتحفظ');
+  nav('group', { groupId: g.id });
+}
+
+function addMemberSheet() {
+  const g = groupById(ui.groupId);
+  if (!g) return;
+  const free = state.tools.filter(t => (g.toolIds || []).indexOf(t.id) < 0);
+  let h = '<h3>ضيف أداة للمجموعة</h3>';
+  if (!free.length) {
+    h += '<p>' + (state.tools.length ? 'كل أدواتك موجودة في المجموعة. اعمل أداة جديدة لو عايز واحدة كمان.' : 'لسه مفيش أدوات عندك. اعمل واحدة الأول.') + '</p>' +
+      '<button class="btn pri wide" data-act="new-tool-from-sheet">اعمل أداة جديدة</button>' +
+      '<div style="height:8px"></div><button class="btn ghost wide" data-act="close-sheet">تمام</button>';
+  } else {
+    h += '<div style="max-height:52vh;overflow:auto;margin-bottom:12px">' +
+      free.map(t => '<div class="card tool" style="margin-bottom:8px" data-act="pick-member" data-id="' + t.id + '">' +
+        '<div class="av" style="width:36px;height:36px;border-radius:11px;font-size:14px">✦</div>' +
+        '<div class="body"><div class="nm" style="font-size:15px">' + esc(t.name) + '</div>' +
+        '<div class="meta"><span class="chip acc" dir="ltr">' + esc(providerOf(t).label) + '</span>' +
+        '<span class="chip dim" dir="ltr">' + esc(modelShort(modelOf(t))) + '</span></div></div></div>').join('') +
+      '</div><button class="btn ghost wide" data-act="new-tool-from-sheet">+ أداة جديدة</button>';
+  }
+  sheet(h);
+}
+
+function renameMemberSheet(toolId) {
+  const g = groupById(ui.groupId);
+  const t = toolById(toolId);
+  if (!g || !t) return;
+  sheet('<h3>اسم الأداة في المجموعة</h3>' +
+    '<p>الاسم الافتراضي: ' + esc(t.name) + '. سيبه فاضي عشان يرجع للاسم الافتراضي.</p>' +
+    '<div class="field"><input class="inp" id="m-name" value="' + esc((g.names && g.names[toolId]) || '') + '" placeholder="' + esc(t.name) + '" autocomplete="off"></div>' +
+    '<div class="row"><button class="btn ghost" data-act="close-sheet">إلغاء</button>' +
+    '<button class="btn pri" data-act="save-member-name" data-id="' + toolId + '">حفظ</button></div>');
+}
+
+function moveMember(toolId, dir) {
+  const g = groupById(ui.groupId);
+  if (!g) return;
+  const ids = g.toolIds || [];
+  const i = ids.indexOf(toolId);
+  const j = i + Number(dir);
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  ids[i] = ids[j]; ids[j] = toolId;
+  save(); render();
+}
+
+/* ---------- chat: one message → all members → summary ---------- */
+async function doSend() {
+  const g = groupById(ui.groupId);
+  const ta = document.getElementById('inp');
+  if (!g || !ta || ui.busy) return;
+  const text = ta.value.trim();
+  if (!text) return;
+  const members = groupMembers(g);
+  if (!members.length) { toast('ضيف أداة للمجموعة الأول'); return; }
+  if (!hasKey()) { toast('حط مفتاح Gemini الأول من الإعدادات'); nav('settings'); return; }
+
+  g.messages = g.messages || [];
+  g.messages.push({ role: 'user', text: text, ts: Date.now() });
+  ta.value = '';
+  ui.busy = true;
+  save();
+  render();
+
+  const key = state.settings.key.trim();
+  for (let i = 0; i < members.length; i++) {
+    const m = members[i];
+    ui.pending = [nameIn(g, m)];
+    render();
+    try {
+      const reply = await geminiChat(modelOf(m), key, m.instructions, contentsFor(g, m), state.settings.temperature);
+      g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: reply, ts: Date.now() });
+    } catch (e) {
+      g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: '⚠️ ' + (e.message || 'حصل خطأ'), ts: Date.now(), error: true });
+    }
+    save();
+    if (ui.view === 'group') render();
+  }
+
+  const sum = g.summaryToolId ? toolById(g.summaryToolId) : null;
+  if (sum && (g.toolIds || []).indexOf(sum.id) >= 0) {
+    ui.pending = ['الخلاصة'];
+    render();
+    try {
+      const sys = (sum.instructions ? sum.instructions + '\n\n' : '') + SUMMARY_SYSTEM;
+      const reply = await geminiChat(modelOf(sum), key, sys, contentsForSummary(g, sum.id), state.settings.temperature);
+      g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: reply, ts: Date.now() });
+    } catch (e) {
+      g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: '⚠️ ' + (e.message || 'حصل خطأ'), ts: Date.now(), error: true });
+    }
+    save();
+  }
+
+  ui.pending = [];
+  ui.busy = false;
+  save();
+  if (ui.view === 'group') render();
+}
+
+/* ---------- settings ---------- */
+function saveKey() {
+  state.settings.key = val('f-key').trim();
+  const dm = val('f-defmodel');
+  if (dm) state.settings.model = dm;
+  save();
+  toast(state.settings.key ? 'المفتاح اتحفظ' : 'المفتاح اتشال');
+  render();
+}
+
+async function testKey() {
+  const key = val('f-key').trim() || state.settings.key;
+  if (!key) { toast('الصق المفتاح الأول'); return; }
+  toast('بنجرّب المفتاح…');
+  try {
+    await geminiChat(state.settings.model, key, 'رد بكلمة واحدة بس.', [{ role: 'user', text: 'قول: تمام' }], 0);
+    toast('المفتاح شغال ✓');
+  } catch (e) {
+    toast(e.message || 'المفتاح مش شغال');
+  }
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  const d = new Date();
+  const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ai-agent-backup-' + stamp + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('النسخة اتنزلت في التنزيلات');
+}
+
+function onImportFile(e) {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let parsed = null;
+    try { parsed = JSON.parse(String(r.result)); } catch (err) { toast('الملف مش نسخة صحيحة'); return; }
+    if (!parsed || (!Array.isArray(parsed.tools) && !Array.isArray(parsed.groups))) { toast('الملف مش نسخة صحيحة'); return; }
+    const next = {
+      version: 3,
+      settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {}),
+      tools: Array.isArray(parsed.tools) ? parsed.tools : [],
+      groups: Array.isArray(parsed.groups) ? parsed.groups : []
+    };
+    state = next;
+    save();
+    toast('النسخة اتحمّلت (' + state.groups.length + ' مجموعة)');
+    render();
+  };
+  r.readAsText(f);
+}
+
+function wipeAll() {
+  sheet('<h3>مسح كل البيانات؟</h3><p>كل الأدوات والمجموعات والمحادثات والمفتاح هيتشالوا من الجهاز. اعمل تصدير نسخة الأول لو مش متأكد.</p>' +
+    '<div class="row"><button class="btn ghost" data-act="close-sheet">إلغاء</button>' +
+    '<button class="btn danger" data-act="confirm-wipe">امسح كله</button></div>');
+}
+
+function doInstall() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(c => {
+      deferredPrompt = null;
+      if (c && c.outcome === 'accepted') { ui.banner = ''; render(); toast('اتثبّت ✓'); }
+    });
+    return;
+  }
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (standalone) { toast('التطبيق متثبت وشغال بأيقونته'); return; }
+  sheet('<h3>تثبيت التطبيق</h3><p>لو الزرار مش بيظهر، التثبيت بيتعمل من المتصفح:</p>' +
+    '<div class="note" style="margin-bottom:14px">' +
+    '<b>كروم على أندرويد:</b> دوس على النقط التلاتة ⋮ فوق ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».<br><br>' +
+    '<b>آيفون (سفاري):</b> زرار المشاركة ⬆ ← «إضافة إلى الشاشة الرئيسية».<br><br>' +
+    'ملاحظة: التثبيت بيشتغل لما البرنامج يبقى مرفوع على لينك https، مش لما تفتح الملف من الموبايل على طول.</div>' +
+    '<button class="btn pri wide" data-act="close-sheet">تمام</button>');
+}
+
+/* ---------- delegation ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.getAttribute('data-act');
+  const id = el.getAttribute('data-id');
+
+  if (act === 'go') { nav(el.getAttribute('data-view')); return; }
+  if (act === 'back') { back(); return; }
+  if (act === 'new-group') { newGroup(); return; }
+  if (act === 'open-group') { nav('group', { groupId: id }); return; }
+  if (act === 'group-settings') { nav('groupSettings', { groupId: ui.groupId }); return; }
+  if (act === 'save-group') { saveGroup(); return; }
+  if (act === 'add-member') { addMemberSheet(); return; }
+  if (act === 'pick-member') {
+    const g = groupById(ui.groupId);
+    if (g && (g.toolIds || []).indexOf(id) < 0) { g.toolIds.push(id); save(); }
+    closeSheet(); render(); return;
+  }
+  if (act === 'rename-member') { renameMemberSheet(id); return; }
+  if (act === 'save-member-name') {
+    const g = groupById(ui.groupId);
+    const t = toolById(id);
+    const v = val('m-name').trim();
+    if (g && t) {
+      g.names = g.names || {};
+      if (v && v !== t.name) g.names[id] = v; else delete g.names[id];
+      save();
+    }
+    closeSheet(); render(); return;
+  }
+  if (act === 'move-member') { moveMember(id, el.getAttribute('data-dir')); return; }
+  if (act === 'remove-member') {
+    const g = groupById(ui.groupId);
+    if (g) {
+      g.toolIds = (g.toolIds || []).filter(x => x !== id);
+      if (g.summaryToolId === id) g.summaryToolId = null;
+      save();
+    }
+    render(); return;
+  }
+  if (act === 'clear-group') {
+    sheet('<h3>مسح المحادثة؟</h3><p>رسايل المجموعة هتتشال. الأعضاء والإعدادات هيفضلوا.</p>' +
+      '<div class="row"><button class="btn ghost" data-act="close-sheet">إلغاء</button>' +
+      '<button class="btn danger" data-act="confirm-clear">امسح</button></div>');
+    return;
+  }
+  if (act === 'confirm-clear') {
+    const g = groupById(ui.groupId);
+    if (g) { g.messages = []; save(); }
+    closeSheet(); toast('المحادثة اتمسحت'); render(); return;
+  }
+  if (act === 'del-group') {
+    const g = groupById(ui.groupId);
+    if (!g) return;
+    sheet('<h3>حذف «' + esc(g.name) + '»؟</h3><p>المجموعة ومحادثتها هيتشالوا. الأدوات نفسها هتفضل موجودة.</p>' +
+      '<div class="row"><button class="btn ghost" data-act="close-sheet">إلغاء</button>' +
+      '<button class="btn danger" data-act="confirm-del-group">احذف</button></div>');
+    return;
+  }
+  if (act === 'confirm-del-group') {
+    state.groups = state.groups.filter(g => g.id !== ui.groupId);
+    save(); closeSheet(); ui.groupId = null; toast('اتشالت'); nav('home'); return;
+  }
+  if (act === 'new-tool') { closeSheet(); nav('toolEdit', { editingId: null }); return; }
+  if (act === 'new-tool-from-sheet') { closeSheet(); nav('toolEdit', { editingId: null }); return; }
+  if (act === 'edit-tool') { nav('toolEdit', { editingId: id }); return; }
+  if (act === 'save-tool') { saveTool(); return; }
+  if (act === 'del-tool') { deleteTool(ui.editingId); return; }
+  if (act === 'confirm-del-tool') {
+    state.tools = state.tools.filter(t => t.id !== id);
+    state.groups.forEach(g => {
+      g.toolIds = (g.toolIds || []).filter(x => x !== id);
+      if (g.summaryToolId === id) g.summaryToolId = null;
+      if (g.names) delete g.names[id];
+    });
+    save(); closeSheet(); ui.editingId = null; toast('اتشالت'); nav('tools'); return;
+  }
+  if (act === 'send') { doSend(); return; }
+  if (act === 'save-key') { saveKey(); return; }
+  if (act === 'test-key') { testKey(); return; }
+  if (act === 'keyhelp') {
+    sheet('<h3>مفتاح Gemini مجاني</h3><p>المفتاح من Google AI Studio، وبياخد دقيقة:</p>' +
+      '<div class="note" style="margin-bottom:14px">1. افتح aistudio.google.com/apikey<br>2. سجّل دخول بحساب جوجل<br>3. «Create API key» ← انسخ المفتاح<br>4. ارجع هنا والصقه في الإعدادات</div>' +
+      '<a class="btn pri wide" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="text-decoration:none;margin-bottom:10px">افتح Google AI Studio</a>' +
+      '<button class="btn wide ghost" data-act="close-sheet">تمام</button>');
+    return;
+  }
+  if (act === 'export') { exportData(); return; }
+  if (act === 'import') { const f = document.getElementById('f-import'); if (f) f.click(); return; }
+  if (act === 'wipe') { wipeAll(); return; }
+  if (act === 'confirm-wipe') {
+    try { localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_OLD); } catch (err) {}
+    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    save(); closeSheet(); ui.groupId = null; ui.toolId = null; ui.editingId = null;
+    toast('كل البيانات اتمسحت'); nav('home'); return;
+  }
+  if (act === 'install') { doInstall(); return; }
+  if (act === 'close-sheet') { closeSheet(); return; }
+});
+
+/* ---------- boot ---------- */
+(function boot() {
+  state = load();
+  try { history.replaceState({ view: 'home', groupId: null, toolId: null, editingId: null }, ''); } catch (e) {}
+  render();
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (ui.view === 'home' && !ui.banner) { ui.banner = 'install'; render(); }
+  });
+  window.addEventListener('appinstalled', () => { deferredPrompt = null; ui.banner = ''; if (ui.view === 'home') render(); });
+
+  if (window.AIAGENT_PWA && 'serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+})();
+
+</script>
+</body>
+</html>
