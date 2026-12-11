@@ -202,7 +202,7 @@ window.AIAGENT_PWA = true;
 /* ================= AI Agent — core ================= */
 const LS_KEY = 'aiagent.v3';
 const LS_OLD = 'aiagent.v2';
-const APP_VERSION = '4.0.0';
+const APP_VERSION = '4.1.0';
 
 /* ---- providers ---- */
 const PROVIDERS = {
@@ -212,13 +212,15 @@ const PROVIDERS = {
     keyUrl: 'https://aistudio.google.com/apikey',
     keySteps: 'افتح aistudio.google.com/apikey ← سجّل دخول بجوجل ← «Create API key» ← انسخ المفتاح',
     models: [
-      { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen · سريع وشغال كل يوم' },
-      { id: 'gemini-4-neon', label: 'Gemini 4 Neon · أذكى وأسرع في المهام' },
-      { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon · الأقوى في التفكير' },
-      { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash · الجيل السابق' },
-      { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite · الأرخص' }
+      { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash · مستقر (الافتراضي)' },
+      { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite · مستقر وأرخص' },
+      { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen · الأحدث (بيبقى مشغول)' },
+      { id: 'gemini-4-neon', label: 'Gemini 4 Neon · الأحدث وأذكى' },
+      { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon · الأحدث والأقوى في التفكير' }
     ],
-    defaultModel: 'gemini-4-hydrogen'
+    // لو الموديل اللي اخترته مشغول: بنجرّب اللي بعده بالترتيب. المستقر الأول والأحدث في الآخر.
+    chain: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon'],
+    defaultModel: 'gemini-3.8-flash'
   },
   openai: {
     id: 'openai', label: 'OpenAI', kind: 'openai', base: 'https://api.openai.com/v1',
@@ -231,6 +233,7 @@ const PROVIDERS = {
       { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra' },
       { id: 'gpt-6-luna', label: 'GPT-6 Luna · الأسرع' }
     ],
+    chain: ['gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra', 'gpt-6-luna'],
     defaultModel: 'gpt-6.2-astra'
   },
   anthropic: {
@@ -240,10 +243,11 @@ const PROVIDERS = {
     keySteps: 'افتح console.anthropic.com/settings/keys ← «Create Key» ← انسخ المفتاح',
     models: [
       { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5 · متوازن' },
-      { id: 'claude-opus-5-5', label: 'Claude Opus 5.5 · الأقوى' },
       { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 · الأسرع' },
+      { id: 'claude-opus-5-5', label: 'Claude Opus 5.5 · الأقوى' },
       { id: 'claude-fable-5-2', label: 'Claude Fable 5.2' }
     ],
+    chain: ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5', 'claude-fable-5-2'],
     defaultModel: 'claude-sonnet-5-5'
   },
   groq: {
@@ -253,10 +257,11 @@ const PROVIDERS = {
     keySteps: 'افتح console.groq.com/keys ← «Create API Key» ← انسخ المفتاح',
     models: [
       { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B · Groq' },
-      { id: 'qwen3.8-27b', label: 'Qwen 3.8 27B · Groq' },
+      { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B · أسرع حاجة' },
       { id: 'gpt-oss-120b', label: 'GPT-OSS 120B · Groq' },
-      { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B · أسرع حاجة' }
+      { id: 'qwen3.8-27b', label: 'Qwen 3.8 27B · Groq' }
     ],
+    chain: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'gpt-oss-120b', 'qwen3.8-27b'],
     defaultModel: 'llama-3.3-70b-versatile'
   },
   openrouter: {
@@ -275,13 +280,14 @@ const PROVIDERS = {
       { id: 'mistralai/mistral-large-4-0', label: 'Mistral Large 4 · OpenRouter' },
       { id: 'google/gemini-4-carbon', label: 'Gemini 4 Carbon · OpenRouter' }
     ],
+    chain: ['~anthropic/claude-sonnet-latest', '~openai/gpt-astra-latest', '~google/gemini-hydrogen-latest', 'x-ai/grok-4.7', 'deepseek/deepseek-v4.1-flash-1017', 'qwen/qwen4-max', 'mistralai/mistral-large-4-0', 'google/gemini-4-carbon'],
     defaultModel: '~anthropic/claude-sonnet-latest'
   }
 };
 
 const DEFAULT_STATE = {
-  version: 4,
-  settings: { keys: { gemini: '', openai: '', anthropic: '', groq: '', openrouter: '' }, model: 'gemini-4-hydrogen', temperature: 0.8 },
+  version: 5,
+  settings: { keys: { gemini: '', openai: '', anthropic: '', groq: '', openrouter: '' }, model: 'gemini-3.8-flash', temperature: 0.8 },
   tools: [],    // { id, name, provider, model, instructions, createdAt }
   groups: []    // { id, name, toolIds:[], names:{toolId:name}, summaryToolId, messages:[] }
 };
@@ -326,7 +332,7 @@ function migrate(old) {
       name: t.name, text: m.text, ts: m.ts, error: !!m.error
     }))
   }));
-  return { version: 4, settings: normSettings(old.settings), tools: tools, groups: groups };
+  return { version: 5, settings: normSettings(old.settings), tools: tools, groups: groups };
 }
 
 function load() {
@@ -334,10 +340,17 @@ function load() {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) {
       const s = JSON.parse(raw);
+      const tools = Array.isArray(s.tools) ? s.tools : [];
+      // v4.0.0 shipped gemini-4-hydrogen as the default model; Google reports that one as overloaded.
+      if (!(Number(s.version) >= 5)) {
+        tools.forEach(t => {
+          if ((t.provider || 'gemini') === 'gemini' && t.model === 'gemini-4-hydrogen') t.model = 'gemini-3.8-flash';
+        });
+      }
       return {
-        version: 4,
+        version: 5,
         settings: normSettings(s.settings),
-        tools: Array.isArray(s.tools) ? s.tools : [],
+        tools: tools,
         groups: Array.isArray(s.groups) ? s.groups : []
       };
     }
@@ -504,6 +517,8 @@ async function httpJson(url, opts, provId) {
     const parsed = parseErr(data, raw);
     const err = new Error(apiError(res.status, parsed.message, parsed.reason, provId));
     err.status = res.status;
+    err.providerMessage = parsed.message;
+    err.reason = parsed.reason;
     err.retryable = (res.status >= 500 || res.status === 429);
     throw err;
   }
@@ -511,14 +526,21 @@ async function httpJson(url, opts, provId) {
   return data;
 }
 
-async function withRetry(fn) {
-  try { return await fn(); }
-  catch (e) {
-    if (!e || !e.retryable) throw e;
-    await new Promise(r => setTimeout(r, 1500));
-    return await fn();
-  }
+/* ---- overload handling: retry, then walk the provider's model chain ---- */
+// 429/500/502/503/504/529 are "busy", not "your key is wrong":
+// Gemini: 429 RESOURCE_EXHAUSTED / 500 INTERNAL / 503 UNAVAILABLE / 504 DEADLINE_EXCEEDED
+// OpenAI & Groq: 429 / 500 / 503 · OpenRouter: 429 / 502 provider_unavailable / 503 provider_overloaded
+// Claude: 529 overloaded_error / 503 / 500
+const OVERLOAD_STATUS = { 429: 1, 500: 1, 502: 1, 503: 1, 504: 1, 529: 1 };
+function isOverload(e) { return !!(e && OVERLOAD_STATUS[e.status]); }
+
+function tryOnce(provId, modelId, key, system, messages, temperature) {
+  const p = PROVIDERS[provId];
+  if (p.kind === 'anthropic') return callAnthropic(modelId, key, system, messages, temperature);
+  if (p.kind === 'openai') return callOpenAICompatible(provId, modelId, key, system, messages, temperature);
+  return callGemini(modelId, key, system, messages, temperature);
 }
+
 
 /* ---- Gemini (legacy generateContent endpoint) ---- */
 async function callGemini(model, key, system, messages, temperature) {
@@ -607,18 +629,48 @@ async function callAnthropic(model, key, system, messages, temperature) {
   return text;
 }
 
-function callModel(tool, modelId, system, messages, temperature) {
+/* Ask the chosen model first. If the provider is busy: retry it once, then walk the
+   provider's chain (stable first, newest last) and use the first model that answers.
+   Returns which model actually answered, so the app can say so. */
+async function callModel(tool, modelId, system, messages, temperature) {
   const provId = (tool && tool.provider) || 'gemini';
   const p = PROVIDERS[provId] || PROVIDERS.gemini;
   const key = keyOf(provId);
   if (!key) throw new Error('مفيش مفتاح لـ' + p.label + '. حطه من الإعدادات.');
-  return withRetry(() => {
-    if (p.kind === 'anthropic') return callAnthropic(modelId, key, system, messages, temperature);
-    if (p.kind === 'openai') return callOpenAICompatible(provId, modelId, key, system, messages, temperature);
-    return callGemini(modelId, key, system, messages, temperature);
-  });
-}
 
+  const chain = [];
+  const add = id => { if (id && chain.indexOf(id) < 0) chain.push(id); };
+  add(modelId);
+  (p.chain || (p.models || []).map(m => m.id)).forEach(add);
+
+  const tried = [];
+  let lastErr = null;
+  for (let i = 0; i < chain.length; i++) {
+    const id = chain[i];
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const text = await tryOnce(provId, id, key, system, messages, temperature);
+        return { text: text, model: id, tried: tried.slice() };
+      } catch (e) {
+        lastErr = e;
+        if (!isOverload(e)) throw e;      // key / permission / bad-request: switching model will not help
+        tried.push({ model: id, status: e.status || 0 });
+        if (attempt === 0) await new Promise(r => setTimeout(r, 1500));
+      }
+    }
+  }
+  const uniq = [];
+  tried.forEach(t => { if (uniq.indexOf(t.model) < 0) uniq.push(t.model); });
+  const names = uniq.map(m => modelShort(m)).join('، ');
+  const lastStatus = lastErr && lastErr.status ? lastErr.status : '؟';
+  const lastMsg = (lastErr && (lastErr.providerMessage || lastErr.message)) || 'من غير رسالة';
+  const err = new Error('كل موديلات ' + p.label + ' كانت مشغولة دلوقتي (جرّبت: ' + names + '). ' +
+    'ده ازدحام عند ' + p.label + '، مش مشكلة في مفتاحك. جرّب بعد دقيقة أو غيّر موديل الأداة.\n\n' +
+    'آخر رد من ' + p.label + ' (HTTP ' + lastStatus + '): ' + lastMsg);
+  err.status = lastErr ? lastErr.status : 0;
+  err.allBusy = true;
+  throw err;
+}
 /* ---- live model list from the provider ---- */
 async function listModels(provId) {
   const p = PROVIDERS[provId];
@@ -655,8 +707,8 @@ function modelOptions(provId, prov, current) {
   return out;
 }
 
-function showError(msg) {
-  sheet('<h3>الخطأ الحقيقي</h3>' +
+function showError(msg, title) {
+  sheet('<h3>' + esc(title || 'الخطأ الحقيقي') + '</h3>' +
     '<p style="user-select:text;-webkit-user-select:text;color:var(--tx);font-size:13px;direction:ltr;text-align:left;word-break:break-word;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px">' + esc(msg) + '</p>' +
     '<button class="btn pri wide" data-act="close-sheet">تمام</button>');
 }
@@ -883,10 +935,13 @@ function msgHtml(g, m) {
   if (m.role === 'user') return '<div class="msg me">' + esc(m.text) + '</div>';
   const isSum = m.role === 'summary';
   const t = m.toolId ? toolById(m.toolId) : null;
-  const real = t ? providerOf(t).label + ' ' + modelShort(modelOf(t)) : '';
+  const used = m.usedModel || (t ? modelOf(t) : '');
+  const real = t ? providerOf(t).label + ' ' + modelShort(used) : '';
+  const switched = !!(t && m.usedModel && m.usedModel !== modelOf(t));
   return '<div class="msg ai' + (m.error ? ' err' : '') + (isSum ? ' sum' : '') + '">' +
     '<span class="who">' + (isSum ? 'خلاصة · ' : '') + esc(m.name || '') +
-    (real ? ' <span class="who-tool" dir="ltr">' + esc(real) + '</span>' : '') + '</span>' +
+    (real ? ' <span class="who-tool" dir="ltr">' + esc(real) + '</span>' : '') +
+    (switched ? ' <span class="who-tool">· الموديل الأساسي كان مشغول</span>' : '') + '</span>' +
     esc(m.text) + '</div>';
 }
 
@@ -1137,8 +1192,8 @@ async function doSend() {
     ui.pending = [nameIn(g, m)];
     render();
     try {
-      const reply = await callModel(m, modelOf(m), m.instructions, contentsFor(g, m), state.settings.temperature);
-      g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: reply, ts: Date.now() });
+      const out = await callModel(m, modelOf(m), m.instructions, contentsFor(g, m), state.settings.temperature);
+      g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: out.text, usedModel: out.model, ts: Date.now() });
     } catch (e) {
       g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: '⚠️ ' + (e.message || 'حصل خطأ'), ts: Date.now(), error: true });
     }
@@ -1152,8 +1207,8 @@ async function doSend() {
     render();
     try {
       const sys = (sum.instructions ? sum.instructions + '\n\n' : '') + SUMMARY_SYSTEM;
-      const reply = await callModel(sum, modelOf(sum), sys, contentsForSummary(g, sum.id), state.settings.temperature);
-      g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: reply, ts: Date.now() });
+      const out2 = await callModel(sum, modelOf(sum), sys, contentsForSummary(g, sum.id), state.settings.temperature);
+      g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: out2.text, usedModel: out2.model, ts: Date.now() });
     } catch (e) {
       g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: '⚠️ ' + (e.message || 'حصل خطأ'), ts: Date.now(), error: true });
     }
@@ -1185,11 +1240,11 @@ async function testProviderKey(provId) {
   const backup = keyOf(provId);
   try {
     state.settings.keys[provId] = key;
-    const reply = await callModel({ provider: provId }, model, 'رد بكلمة واحدة بس.', [{ role: 'user', text: 'قول: تمام' }], 0);
-    toast('شغال ✓ ' + PROVIDERS[provId].label + ' رد: ' + String(reply).slice(0, 24));
+    const out = await callModel({ provider: provId }, model, 'رد بكلمة واحدة بس.', [{ role: 'user', text: 'قول: تمام' }], 0);
+    toast('شغال ✓ ' + PROVIDERS[provId].label + ' · ' + modelShort(out.model) + ' رد: ' + String(out.text).slice(0, 20));
   } catch (e) {
     toast('فشل الاختبار — التفاصيل في الرسالة');
-    showError(e.message || 'المفتاح مش شغال');
+    showError(e.message || 'المفتاح مش شغال', e && e.allBusy ? 'المزوّد مشغول دلوقتي' : 'الخطأ الحقيقي');
   } finally {
     state.settings.keys[provId] = backup;
   }
@@ -1230,7 +1285,7 @@ function onImportFile(e) {
     try { parsed = JSON.parse(String(r.result)); } catch (err) { toast('الملف مش نسخة صحيحة'); return; }
     if (!parsed || (!Array.isArray(parsed.tools) && !Array.isArray(parsed.groups))) { toast('الملف مش نسخة صحيحة'); return; }
     const next = {
-      version: 4,
+      version: 5,
       settings: normSettings(parsed.settings),
       tools: Array.isArray(parsed.tools) ? parsed.tools : [],
       groups: Array.isArray(parsed.groups) ? parsed.groups : []
