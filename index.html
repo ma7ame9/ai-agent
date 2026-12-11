@@ -202,35 +202,109 @@ window.AIAGENT_PWA = true;
 /* ================= AI Agent — core ================= */
 const LS_KEY = 'aiagent.v3';
 const LS_OLD = 'aiagent.v2';
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '4.0.0';
 
-/* ---- providers: add more here later ---- */
+/* ---- providers ---- */
 const PROVIDERS = {
   gemini: {
-    id: 'gemini',
-    label: 'Gemini',
+    id: 'gemini', label: 'Gemini', kind: 'gemini',
     keyHint: 'مفتاح Gemini من Google AI Studio',
     keyUrl: 'https://aistudio.google.com/apikey',
+    keySteps: 'افتح aistudio.google.com/apikey ← سجّل دخول بجوجل ← «Create API key» ← انسخ المفتاح',
     models: [
       { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen · سريع وشغال كل يوم' },
-      { id: 'gemini-4-neon',     label: 'Gemini 4 Neon · أذكى وأسرع في المهام' },
-      { id: 'gemini-4-carbon',   label: 'Gemini 4 Carbon · الأقوى في التفكير' },
-      { id: 'gemini-3.8-flash',  label: 'Gemini 3.8 Flash · الجيل السابق' },
+      { id: 'gemini-4-neon', label: 'Gemini 4 Neon · أذكى وأسرع في المهام' },
+      { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon · الأقوى في التفكير' },
+      { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash · الجيل السابق' },
       { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite · الأرخص' }
     ],
     defaultModel: 'gemini-4-hydrogen'
+  },
+  openai: {
+    id: 'openai', label: 'OpenAI', kind: 'openai', base: 'https://api.openai.com/v1',
+    keyHint: 'مفتاح OpenAI (بيبدأ بـ sk-)',
+    keyUrl: 'https://platform.openai.com/api-keys',
+    keySteps: 'افتح platform.openai.com/api-keys ← «Create new secret key» ← انسخ المفتاح',
+    models: [
+      { id: 'gpt-6.2-astra', label: 'GPT-6.2 Astra · الأقوى' },
+      { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol' },
+      { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra' },
+      { id: 'gpt-6-luna', label: 'GPT-6 Luna · الأسرع' }
+    ],
+    defaultModel: 'gpt-6.2-astra'
+  },
+  anthropic: {
+    id: 'anthropic', label: 'Claude', kind: 'anthropic', base: 'https://api.anthropic.com/v1',
+    keyHint: 'مفتاح Anthropic (بيبدأ بـ sk-ant-)',
+    keyUrl: 'https://console.anthropic.com/settings/keys',
+    keySteps: 'افتح console.anthropic.com/settings/keys ← «Create Key» ← انسخ المفتاح',
+    models: [
+      { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5 · متوازن' },
+      { id: 'claude-opus-5-5', label: 'Claude Opus 5.5 · الأقوى' },
+      { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 · الأسرع' },
+      { id: 'claude-fable-5-2', label: 'Claude Fable 5.2' }
+    ],
+    defaultModel: 'claude-sonnet-5-5'
+  },
+  groq: {
+    id: 'groq', label: 'Groq', kind: 'openai', base: 'https://api.groq.com/openai/v1',
+    keyHint: 'مفتاح Groq (بيبدأ بـ gsk_)',
+    keyUrl: 'https://console.groq.com/keys',
+    keySteps: 'افتح console.groq.com/keys ← «Create API Key» ← انسخ المفتاح',
+    models: [
+      { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B · Groq' },
+      { id: 'qwen3.8-27b', label: 'Qwen 3.8 27B · Groq' },
+      { id: 'gpt-oss-120b', label: 'GPT-OSS 120B · Groq' },
+      { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B · أسرع حاجة' }
+    ],
+    defaultModel: 'llama-3.3-70b-versatile'
+  },
+  openrouter: {
+    id: 'openrouter', label: 'OpenRouter', kind: 'openai', base: 'https://openrouter.ai/api/v1',
+    keyHint: 'مفتاح OpenRouter (بيبدأ بـ sk-or-)',
+    keyUrl: 'https://openrouter.ai/keys',
+    keySteps: 'افتح openrouter.ai/keys ← سجّل دخول ← «Create Key» ← انسخ المفتاح',
+    publicModels: true,
+    models: [
+      { id: '~anthropic/claude-sonnet-latest', label: 'Claude Sonnet · OpenRouter' },
+      { id: '~openai/gpt-astra-latest', label: 'GPT Astra · OpenRouter' },
+      { id: '~google/gemini-hydrogen-latest', label: 'Gemini Hydrogen · OpenRouter' },
+      { id: 'x-ai/grok-4.7', label: 'Grok 4.7 · OpenRouter' },
+      { id: 'deepseek/deepseek-v4.1-flash-1017', label: 'DeepSeek 4.1 Flash · OpenRouter' },
+      { id: 'qwen/qwen4-max', label: 'Qwen 4 Max · OpenRouter' },
+      { id: 'mistralai/mistral-large-4-0', label: 'Mistral Large 4 · OpenRouter' },
+      { id: 'google/gemini-4-carbon', label: 'Gemini 4 Carbon · OpenRouter' }
+    ],
+    defaultModel: '~anthropic/claude-sonnet-latest'
   }
 };
 
 const DEFAULT_STATE = {
-  version: 3,
-  settings: { key: '', model: 'gemini-4-hydrogen', temperature: 0.8 },
+  version: 4,
+  settings: { keys: { gemini: '', openai: '', anthropic: '', groq: '', openrouter: '' }, model: 'gemini-4-hydrogen', temperature: 0.8 },
   tools: [],    // { id, name, provider, model, instructions, createdAt }
   groups: []    // { id, name, toolIds:[], names:{toolId:name}, summaryToolId, messages:[] }
 };
 
 let state = null;
 let ui = { view: 'home', groupId: null, toolId: null, editingId: null, busy: false, banner: '', pending: [] };
+
+/* ---------- settings: a key per provider ---------- */
+function normSettings(s) {
+  s = s || {};
+  const keys = Object.assign({}, DEFAULT_STATE.settings.keys, s.keys || {});
+  if (s.key && !keys.gemini) keys.gemini = String(s.key);   // v3 had a single Gemini key
+  Object.keys(keys).forEach(k => { keys[k] = String(keys[k] || '').trim(); });
+  return {
+    keys: keys,
+    model: s.model || DEFAULT_STATE.settings.model,
+    temperature: (typeof s.temperature === 'number' ? s.temperature : 0.8)
+  };
+}
+function keyOf(id) { return ((state.settings.keys || {})[id] || '').trim(); }
+function hasKey(id) { return !!keyOf(id); }
+function anyKey() { return Object.keys(PROVIDERS).some(k => hasKey(k)); }
+function providersWithKey() { return Object.keys(PROVIDERS).filter(k => hasKey(k)); }
 
 /* ---------- storage ---------- */
 function migrate(old) {
@@ -252,7 +326,7 @@ function migrate(old) {
       name: t.name, text: m.text, ts: m.ts, error: !!m.error
     }))
   }));
-  return { version: 3, settings: Object.assign({}, DEFAULT_STATE.settings, old.settings || {}), tools: tools, groups: groups };
+  return { version: 4, settings: normSettings(old.settings), tools: tools, groups: groups };
 }
 
 function load() {
@@ -261,8 +335,8 @@ function load() {
     if (raw) {
       const s = JSON.parse(raw);
       return {
-        version: 3,
-        settings: Object.assign({}, DEFAULT_STATE.settings, s.settings || {}),
+        version: 4,
+        settings: normSettings(s.settings),
         tools: Array.isArray(s.tools) ? s.tools : [],
         groups: Array.isArray(s.groups) ? s.groups : []
       };
@@ -287,7 +361,7 @@ function groupById(id) { return state.groups.find(g => g.id === id) || null; }
 function providerOf(tool) { return PROVIDERS[(tool && tool.provider) || 'gemini'] || PROVIDERS.gemini; }
 function modelOf(tool) {
   const p = providerOf(tool);
-  return (tool && tool.model) || state.settings.model || p.defaultModel;
+  return (tool && tool.model) || p.defaultModel;
 }
 function nameIn(group, tool) {
   if (!group || !tool) return '';
@@ -311,7 +385,8 @@ const MODEL_SHORT = {
 };
 function modelShort(id) {
   if (MODEL_SHORT[id]) return MODEL_SHORT[id];
-  return String(id || '').replace(/^gemini-/, '');
+  const s = String(id || '').replace(/^gemini-/, '').replace(/^~/, '');
+  return s.length > 26 ? s.slice(0, 24) + '…' : s;
 }
 function arCount(n, one, two, few, many) {
   n = Number(n) || 0;
@@ -369,91 +444,252 @@ window.addEventListener('popstate', e => {
   render();
 });
 
-/* ---------- Gemini API ---------- */
-function apiError(status, data) {
-  const msg = (data && data.error && data.error.message) || '';
-  const st = (data && data.error && data.error.status) || '';
-  if (status === 400 && /API key|API_KEY/i.test(msg + st)) return 'المفتاح غلط. راجع المفتاح في الإعدادات.';
-  if (status === 403) return 'المفتاح مش مسموح له بالموديل ده. جرّب موديل تاني أو مفتاح تاني.';
-  if (status === 404) return 'الموديل مش موجود للمفتاح ده. اختار موديل تاني من إعدادات الأداة.';
-  if (status === 429) return 'وصلت لحد الاستخدام المجاني دلوقتي. استنى شوية وجرّب تاني.';
-  if (status >= 500) return 'سيرفر Gemini واقع دلوقتي. جرّب بعد دقيقة.';
-  return 'حصل خطأ (' + status + ')' + (msg ? ': ' + msg.slice(0, 160) : '');
+/* ---------- model calls: every provider, and the REAL error ---------- */
+const API_TIMEOUT_MS = 180000;
+const MODEL_CACHE = {};
+
+function parseErr(data, raw) {
+  let d = data;
+  if (Array.isArray(d)) d = d[0];                       // the Interactions API wraps errors in an array
+  const e = (d && d.error) || {};
+  let reason = e.status || e.code || e.type || '';
+  if (Array.isArray(e.details)) {
+    for (let i = 0; i < e.details.length; i++) {
+      const x = e.details[i];
+      if (x && x.reason) { reason = x.reason; break; }
+    }
+  }
+  let message = e.message || (typeof d === 'string' ? d : '');
+  if (!message && raw) message = String(raw).slice(0, 300);
+  return { message: String(message || ''), reason: String(reason || '') };
 }
 
-async function geminiChat(model, key, system, messages, temperature) {
-  const contents = messages
-    .filter(m => m.role === 'user' || m.role === 'model')
-    .slice(-30)
-    .map(m => ({ role: m.role, parts: [{ text: m.text }] }));
+function apiError(status, message, reason, provId) {
+  const label = (PROVIDERS[provId] || PROVIDERS.gemini).label;
+  const msg = String(message || '').trim();
+  const shown = msg.length > 300 ? msg.slice(0, 300) + '…' : msg;
+  const all = msg + ' ' + String(reason || '');
+  let hint = '';
+  if (status === 400 && /api[_ ]?key|API_KEY_INVALID|invalid.*key/i.test(all)) hint = 'المفتاح غلط أو مش مظبوط.';
+  else if (status === 400 && /FAILED_PRECONDITION|not available in your country|billing|verif/i.test(all)) hint = 'المفتاح مش متاح في بلدك أو المشروع محتاج تفعيل/دفع.';
+  else if (status === 401) hint = 'المفتاح غلط أو اتلغى.';
+  else if (status === 402) hint = 'رصيد الحساب خلص.';
+  else if (status === 403) hint = 'المفتاح مش مسموح له بالطلب ده، أو المشروع موقوف.';
+  else if (status === 404) hint = 'الموديل ده مش موجود للمفتاح ده. اختار موديل تاني.';
+  else if (status === 429) hint = 'عدّيت حد الاستخدام. استنى شوية وجرّب.';
+  else if (status === 500) hint = 'خطأ داخلي عند ' + label + '.';
+  else if (status === 503) hint = 'الخدمة مشغولة دلوقتي.';
+  else if (status === 504) hint = 'الطلب خد وقت أطول من المسموح.';
+  return 'خطأ من ' + label + ' (HTTP ' + status + ')' + (reason ? ' · ' + reason : '') + ' — ' +
+    (hint ? hint + ' ' : '') + (shown ? 'رد ' + label + ': ' + shown : 'من غير رسالة من السيرفر.');
+}
+
+async function httpJson(url, opts, provId) {
+  let res;
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), API_TIMEOUT_MS) : null;
+  try {
+    res = await fetch(url, ctrl ? Object.assign({ signal: ctrl.signal }, opts) : opts);
+  } catch (e) {
+    if (timer) clearTimeout(timer);
+    if (e && e.name === 'AbortError') throw new Error('الطلب خد أكتر من ٣ دقايق واتقطع. جرّب تاني.');
+    if (provId === 'openai') throw new Error('المتصفح منع الطلب: OpenAI مش بيسمح للصفحات تكلّم الـAPI بتاعه مباشرة (مفيش CORS). لموديلات GPT استخدم OpenRouter — مفتاح واحد بيفتح GPT وClaude وغيرهم.');
+    throw new Error('مفيش اتصال بالسيرفر، أو المتصفح منع الطلب (' + (e && e.message ? e.message : 'network') + ').');
+  }
+  if (timer) clearTimeout(timer);
+  const raw = await res.text();
+  let data = null;
+  try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
+  if (!res.ok) {
+    const parsed = parseErr(data, raw);
+    const err = new Error(apiError(res.status, parsed.message, parsed.reason, provId));
+    err.status = res.status;
+    err.retryable = (res.status >= 500 || res.status === 429);
+    throw err;
+  }
+  if (!data) throw new Error('رد غير مفهوم من السيرفر (HTTP ' + res.status + '). جرّب تاني.');
+  return data;
+}
+
+async function withRetry(fn) {
+  try { return await fn(); }
+  catch (e) {
+    if (!e || !e.retryable) throw e;
+    await new Promise(r => setTimeout(r, 1500));
+    return await fn();
+  }
+}
+
+/* ---- Gemini (legacy generateContent endpoint) ---- */
+async function callGemini(model, key, system, messages, temperature) {
   const body = {
-    contents: contents,
-    generationConfig: {
-      temperature: Number(temperature) >= 0 ? Number(temperature) : 0.8,
-      maxOutputTokens: 4096
-    }
+    contents: (messages || []).map(m => ({
+      role: m.role === 'model' ? 'model' : 'user',
+      parts: [{ text: m.text }]
+    }))
   };
   if (system && system.trim()) body.systemInstruction = { parts: [{ text: system.trim() }] };
-
-  let res;
-  try {
-    res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' +
-      encodeURIComponent(model) + ':generateContent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify(body)
-    });
-  } catch (e) {
-    throw new Error('مفيش اتصال بالإنترنت، أو الاتصال اتقطع. جرّب تاني.');
+  // Gemini 4 / 3.6+ ignore temperature and warn; only send it where it still applies.
+  // maxOutputTokens is left out on purpose: the model default (64K on Gemini 4) is what Google recommends.
+  if (!/^gemini-(4|3\.[6-9])/.test(model) && Number(temperature) >= 0) {
+    body.generationConfig = { temperature: Number(temperature) };
   }
-  let data = null;
-  try { data = await res.json(); } catch (e) { data = null; }
-  if (!res.ok) throw new Error(apiError(res.status, data));
-  if (!data) throw new Error('رد غير مفهوم من السيرفر. جرّب تاني.');
+  const data = await httpJson(
+    'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
+    { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) },
+    'gemini');
 
-  const cand = (data.candidates || [])[0];
-  const blocked = data.promptFeedback && data.promptFeedback.blockReason;
-  if (blocked) throw new Error('الطلب اترفض من فلتر الأمان. جرّب تصيغه بطريقة تانية.');
-  const text = cand && cand.content && cand.content.parts
-    ? cand.content.parts.map(p => p.text || '').join('').trim()
-    : '';
+  const fb = data.promptFeedback && data.promptFeedback.blockReason;
+  if (fb) throw new Error('الطلب اترفض من فلتر الأمان (' + fb + '). جرّب تصيغه بطريقة تانية.');
+  const cand = (data.candidates || [])[0] || null;
+  const parts = (cand && cand.content && cand.content.parts) || [];
+  const text = parts.filter(x => x && !x.thought).map(x => x.text || '').join('').trim();
   if (!text) {
-    const fr = cand && cand.finishReason;
-    if (fr === 'SAFETY') throw new Error('الرد اترفض من فلتر الأمان. جرّب تصيغه بطريقة تانية.');
-    if (fr === 'MAX_TOKENS') throw new Error('الرد طويل أوي واتقطع. جرّب تقسم السؤال.');
-    throw new Error('مفيش رد فاضي. جرّب تاني.');
+    const fr = (cand && cand.finishReason) || '';
+    if (fr === 'SAFETY' || fr === 'PROHIBITED_CONTENT') throw new Error('الرد اترفض من فلتر الأمان (' + fr + '). جرّب تصيغه بطريقة تانية.');
+    if (fr === 'MAX_TOKENS') throw new Error('الرد اتقطع لأنه طويل (MAX_TOKENS). جرّب تقصّر السؤال أو تقسمه.');
+    if (fr === 'RECITATION') throw new Error('الرد اتوقف (RECITATION). جرّب تصيغه بطريقة تانية.');
+    throw new Error('الموديل رجّع رد فاضي' + (fr ? ' (finishReason: ' + fr + ')' : '') + '. جرّب تاني.');
   }
   return text;
 }
 
-function hasKey() { return !!(state.settings.key && state.settings.key.trim()); }
+/* ---- OpenAI, Groq, OpenRouter (same chat/completions shape) ---- */
+async function callOpenAICompatible(provId, model, key, system, messages, temperature) {
+  const p = PROVIDERS[provId];
+  const msgs = [];
+  if (system && system.trim()) msgs.push({ role: 'system', content: system.trim() });
+  (messages || []).forEach(m => msgs.push({ role: m.role === 'model' ? 'assistant' : 'user', content: m.text }));
+  const body = { model: model, messages: msgs };
+  if (Number(temperature) >= 0) body.temperature = Math.min(2, Number(temperature));
+  const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
+  if (provId === 'openrouter') {
+    headers['HTTP-Referer'] = location.origin;
+    headers['X-Title'] = 'AI Agent';
+  }
+  const data = await httpJson(p.base + '/chat/completions',
+    { method: 'POST', headers: headers, body: JSON.stringify(body) }, provId);
+  const ch = (data.choices || [])[0] || null;
+  const text = (ch && ch.message && typeof ch.message.content === 'string') ? ch.message.content.trim() : '';
+  if (!text) {
+    const fr = (ch && ch.finishReason) || '';
+    if (fr === 'content_filter') throw new Error('الرد اترفض من فلتر المحتوى. جرّب تصيغه بطريقة تانية.');
+    throw new Error('الموديل رجّع رد فاضي' + (fr ? ' (finishReason: ' + fr + ')' : '') + '. جرّب تاني.');
+  }
+  return text;
+}
 
-/* ---------- group transcript → per-member contents ---------- */
+/* ---- Claude (Anthropic messages API) ---- */
+async function callAnthropic(model, key, system, messages, temperature) {
+  const merged = [];
+  (messages || []).forEach(m => {
+    const role = m.role === 'model' ? 'assistant' : 'user';
+    const last = merged[merged.length - 1];
+    if (last && last.role === role) last.content += '\n\n' + m.text;
+    else merged.push({ role: role, content: m.text });
+  });
+  if (!merged.length || merged[0].role !== 'user') merged.unshift({ role: 'user', content: '(كمّل من غير سؤال جديد)' });
+  const body = { model: model, max_tokens: 8192, messages: merged };
+  if (system && system.trim()) body.system = system.trim();
+  if (Number(temperature) >= 0) body.temperature = Math.min(1, Number(temperature));
+  const data = await httpJson('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify(body)
+  }, 'anthropic');
+  const text = (data.content || []).filter(b => b && b.type === 'text').map(b => b.text || '').join('').trim();
+  if (!text) throw new Error('الموديل رجّع رد فاضي (stop_reason: ' + (data.stop_reason || '؟') + '). جرّب تاني.');
+  return text;
+}
+
+function callModel(tool, modelId, system, messages, temperature) {
+  const provId = (tool && tool.provider) || 'gemini';
+  const p = PROVIDERS[provId] || PROVIDERS.gemini;
+  const key = keyOf(provId);
+  if (!key) throw new Error('مفيش مفتاح لـ' + p.label + '. حطه من الإعدادات.');
+  return withRetry(() => {
+    if (p.kind === 'anthropic') return callAnthropic(modelId, key, system, messages, temperature);
+    if (p.kind === 'openai') return callOpenAICompatible(provId, modelId, key, system, messages, temperature);
+    return callGemini(modelId, key, system, messages, temperature);
+  });
+}
+
+/* ---- live model list from the provider ---- */
+async function listModels(provId) {
+  const p = PROVIDERS[provId];
+  const key = keyOf(provId);
+  if (!key && !p.publicModels) throw new Error('محتاج مفتاح ' + p.label + ' الأول.');
+  if (p.kind === 'gemini') {
+    const data = await httpJson('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',
+      { headers: { 'x-goog-api-key': key } }, 'gemini');
+    return (data.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0)
+      .map(m => ({ id: String(m.name || '').replace(/^models\//, ''), label: m.displayName || String(m.name || '').replace(/^models\//, '') }));
+  }
+  if (p.kind === 'anthropic') {
+    const data = await httpJson('https://api.anthropic.com/v1/models?limit=100', {
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }
+    }, 'anthropic');
+    return (data.data || []).map(m => ({ id: m.id, label: m.display_name || m.id }));
+  }
+  const headers = { 'Content-Type': 'application/json' };
+  if (key) headers['Authorization'] = 'Bearer ' + key;
+  const data = await httpJson(p.base + '/models', { headers: headers }, provId);
+  return (data.data || [])
+    .filter(m => m && m.id && !/:batch$/.test(m.id))
+    .map(m => ({ id: m.id, label: m.name && m.name !== m.id ? m.name : m.id }));
+}
+
+function modelOptions(provId, prov, current) {
+  const out = [];
+  const seen = {};
+  const add = (m) => { if (m && m.id && !seen[m.id]) { seen[m.id] = 1; out.push(m); } };
+  (MODEL_CACHE[provId] || []).forEach(add);
+  (prov.models || []).forEach(add);
+  if (current) add({ id: current, label: current });
+  return out;
+}
+
+function showError(msg) {
+  sheet('<h3>الخطأ الحقيقي</h3>' +
+    '<p style="user-select:text;-webkit-user-select:text;color:var(--tx);font-size:13px;direction:ltr;text-align:left;word-break:break-word;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px">' + esc(msg) + '</p>' +
+    '<button class="btn pri wide" data-act="close-sheet">تمام</button>');
+}
+
+function hasKeyAll() { return anyKey(); }
+
+/* ---------- group transcript → per-member messages ---------- */
 function contentsFor(group, toolId) {
   const out = [];
   (group.messages || []).forEach(m => {
-    if (m.role === 'summary') return;
+    if (m.role === 'summary' || m.error) return;
     let role, text;
     if (m.role === 'user') { role = 'user'; text = m.text; }
     else if (m.toolId === toolId) { role = 'model'; text = m.text; }
     else { role = 'user'; text = '[' + (m.name || 'عضو') + ']: ' + m.text; }
     const last = out[out.length - 1];
-    if (last && last.role === role) last.parts[0].text += '\n\n' + text;
-    else out.push({ role: role, parts: [{ text: text }] });
+    if (last && last.role === role) last.text += '\n\n' + text;
+    else out.push({ role: role, text: text });
   });
   if (!out.length || out[out.length - 1].role !== 'user') {
-    out.push({ role: 'user', parts: [{ text: '(كمّل من غير سؤال جديد)' }] });
+    out.push({ role: 'user', text: '(كمّل من غير سؤال جديد)' });
   }
   return out;
 }
 
 function contentsForSummary(group, toolId) {
   const lines = (group.messages || []).map(m => {
-    if (m.role === 'user') return 'المستخدم: ' + m.text;
     if (m.role === 'summary') return null;
+    if (m.role === 'user') return 'المستخدم: ' + m.text;
+    if (m.error) return null;
     return (m.name || 'عضو') + ': ' + m.text;
   }).filter(Boolean);
-  return [{ role: 'user', parts: [{ text: 'المحادثة:\n\n' + lines.join('\n\n') }] }];
+  return [{ role: 'user', text: 'المحادثة:\n\n' + lines.join('\n\n') }];
 }
 
 const SUMMARY_SYSTEM = 'انت مدير الجلسة. اقرأ المحادثة اللي فاتت واكتب خلاصة قصيرة بالعربي المصري: أهم ٣ نقاط، وأي قرار أو خطوة جاية، من غير مقدمات ولا تكرار.';
@@ -482,9 +718,9 @@ function homeView() {
       '<div style="flex:1;font-size:13.5px;line-height:1.6">خلّيه تطبيق على شاشتك: أيقونة لوحدها ومن غير شريط المتصفح.</div>' +
       '<button class="btn pri" data-act="install" style="padding:9px 12px;font-size:13px">ثبّت</button></div></div>';
   }
-  if (!hasKey()) {
+  if (!anyKey()) {
     h += '<div class="card" style="border-color:rgba(255,200,87,.35);background:rgba(255,200,87,.06)">' +
-      '<div style="font-size:13.5px;line-height:1.7">محتاج مفتاح Gemini مرة واحدة بس. <b style="color:var(--warn)">من غيره مفيش ردود.</b></div>' +
+      '<div style="font-size:13.5px;line-height:1.7">محتاج مفتاح واحد على الأقل (Gemini أو OpenAI أو Claude أو Groq أو OpenRouter). <b style="color:var(--warn)">من غير مفتاح مفيش ردود.</b></div>' +
       '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="go" data-view="settings">حط المفتاح</button>' +
       '<button class="btn ghost" data-act="keyhelp">هات مفتاح مجاني</button></div></div>';
   }
@@ -554,9 +790,11 @@ function toolsView() {
 function toolEditView() {
   const t = ui.editingId ? toolById(ui.editingId) : null;
   const isNew = !t;
-  const provId = t ? (t.provider || 'gemini') : 'gemini';
-  const prov = PROVIDERS[provId];
-  const model = t ? modelOf(t) : (state.settings.model || prov.defaultModel);
+  const avail = providersWithKey();
+  const provId = t ? (t.provider || 'gemini') : (avail[0] || 'gemini');
+  const prov = PROVIDERS[provId] || PROVIDERS.gemini;
+  const model = t ? modelOf(t) : prov.defaultModel;
+  const models = modelOptions(provId, prov, model);
   let h = '<header class="hdr"><button class="iconbtn" data-act="back" aria-label="رجوع">→</button>' +
     '<div class="ttl"><h1>' + (isNew ? 'أداة جديدة' : 'تعديل الأداة') + '</h1>' +
     '<div class="sub">' + (isNew ? 'اسم من عندك + الأداة اللي ورا الاسم' : esc(t.name)) + '</div></div></header>' +
@@ -566,13 +804,31 @@ function toolEditView() {
     '<input class="inp" id="f-name" value="' + esc(t ? t.name : '') + '" placeholder="مثال: اسيستنت ماركتنج" autocomplete="off">' +
     '<div class="hint">ده الاسم الافتراضي. تقدر تغيّره جوّه كل مجموعة لوحدها.</div></div>';
 
-  h += '<div class="field"><label>الأداة اللي ورا الاسم</label><select class="inp" id="f-prov">' +
-    Object.keys(PROVIDERS).map(k => '<option value="' + k + '"' + (k === provId ? ' selected' : '') + '>' + PROVIDERS[k].label + '</option>').join('') +
-    '</select><div class="hint">اسم الأداة الحقيقية بيبان تحت اسمك في الشات.</div></div>';
+  if (!avail.length && isNew) {
+    h += '<div class="note" style="border-color:rgba(255,200,87,.35);color:#ffe6b0;margin-bottom:14px">' +
+      'قبل ما تعمل أداة، حط مفتاح مزوّد واحد على الأقل في الإعدادات. الأداة بتشتغل بمفتاحك انت.</div>' +
+      '<button class="btn pri wide" data-act="go" data-view="settings">روح للإعدادات</button>' +
+      '<div style="height:24px"></div></div>';
+    return h;
+  }
+
+  h += '<div class="field"><label>المزوّد</label><select class="inp" id="f-prov">' +
+    avail.map(k => '<option value="' + k + '"' + (k === provId ? ' selected' : '') + '>' + esc(PROVIDERS[k].label) + '</option>').join('') +
+    '</select><div class="hint">المزوّدين اللي عندهم مفتاح بس بيظهروا هنا. اسم المزوّد والموديل بيبانوا تحت اسمك في الشات.</div></div>';
 
   h += '<div class="field"><label>الموديل</label><select class="inp" id="f-model">' +
-    prov.models.map(m => '<option value="' + m.id + '"' + (m.id === model ? ' selected' : '') + '>' + esc(m.label) + '</option>').join('') +
-    '</select><div class="hint">Hydrogen مناسب لكل يوم. Carbon لو محتاج تفكير أعمق.</div></div>';
+    models.map(m => '<option value="' + esc(m.id) + '"' + (m.id === model ? ' selected' : '') + '>' + esc(m.label) + '</option>').join('') +
+    '</select>' +
+    '<div class="hint">' + (MODEL_CACHE[provId] ? 'القايمة دي جاية من ' + esc(prov.label) + ' نفسه.' : 'دي القايمة الجاهزة. تقدر تجيب كل موديلات ' + esc(prov.label) + ' من زرار تحت.') + '</div>' +
+    '<div style="height:8px"></div><button class="btn wide ghost" data-act="fetch-models" data-id="' + provId + '">جيب كل موديلات ' + esc(prov.label) + '</button></div>';
+
+  if (provId === 'openai') {
+    h += '<div class="note" style="border-color:rgba(255,107,107,.35);color:#ffb3b3;margin-bottom:14px">OpenAI مش بيسمح للمتصفح يكلّم الـAPI بتاعه مباشرة، فالطلب بيتمنع من كروم. لو عايز موديلات GPT جوّه البرنامج، استخدم <b>OpenRouter</b> — مفتاح واحد بيفتح GPT وClaude وGemini وغيرهم.</div>';
+  }
+
+  h += '<div class="field"><label>أو اكتب اسم الموديل بنفسك (اختياري)</label>' +
+    '<input class="inp" id="f-model-custom" dir="ltr" placeholder="' + esc(prov.defaultModel) + '" autocomplete="off" spellcheck="false">' +
+    '<div class="hint">لو الموديل مش في القايمة، اكتبه هنا — ده اللي هيتستخدم.</div></div>';
 
   h += '<div class="field"><label>تعليمات ثابتة (اختياري)</label>' +
     '<textarea class="inp" id="f-instr" placeholder="مثال: انت مساعد ماركتنج. ردودك قصيرة وعملية، وبلغة مصرية بسيطة.">' + esc(t ? t.instructions || '' : '') + '</textarea>' +
@@ -684,26 +940,30 @@ function groupSettingsView() {
 
 /* ---------------- SETTINGS ---------------- */
 function settingsView() {
-  const k = state.settings.key || '';
   let h = '<header class="hdr"><button class="iconbtn" data-act="back" aria-label="رجوع">→</button>' +
-    '<div class="ttl"><h1>الإعدادات</h1><div class="sub">المفتاح والموديل والنسخ الاحتياطي</div></div></header>' +
+    '<div class="ttl"><h1>الإعدادات</h1><div class="sub">المفاتيح والموديل والنسخ الاحتياطي</div></div></header>' +
     '<div class="scroll">';
 
-  h += '<div class="sec-t">مفتاح Gemini</div>';
-  h += '<div class="card">';
-  h += '<div class="field"><label>المفتاح</label>' +
-    '<input class="inp" id="f-key" type="password" value="' + esc(k) + '" placeholder="الصق المفتاح هنا" autocomplete="off" spellcheck="false">' +
-    '<div class="hint">بيتخزن على جهازك بس، ومش بيتبعت لأي حاجة غير جوجل.</div></div>';
-  h += '<div class="row"><button class="btn" data-act="keyhelp">هات مفتاح مجاني</button>' +
-    '<button class="btn" data-act="test-key">اختبار المفتاح</button></div>';
-  h += '<div style="height:10px"></div><button class="btn pri wide" data-act="save-key">حفظ المفتاح</button>';
-  if (k) h += '<div class="hint" style="margin-top:8px;text-align:center">المفتاح المحفوظ: <span dir="ltr" style="font-family:monospace">' + esc(maskKey(k)) + '</span></div>';
-  h += '</div>';
+    h += '<div class="sec-t">المفاتيح</div>';
+  Object.keys(PROVIDERS).forEach(k => {
+    const p = PROVIDERS[k];
+    const kk = (state.settings.keys || {})[k] || '';
+    h += '<div class="card" style="margin-bottom:10px">';
+    h += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap">' +
+      '<b style="font-size:15px" dir="ltr">' + esc(p.label) + '</b>' +
+      (kk ? '<span class="chip acc">محفوظ ' + esc(maskKey(kk)) + '</span>' : '<span class="chip dim">من غير مفتاح</span>') +
+      '</div>';
+    h += '<div class="field" style="margin:0 0 9px"><input class="inp" id="f-key-' + k + '" type="password" dir="ltr" value="' + esc(kk) + '" placeholder="' + esc(p.keyHint) + '" autocomplete="off" spellcheck="false"></div>';
+    h += '<div class="row">' +
+      '<button class="btn" data-act="save-provider-key" data-id="' + k + '">حفظ</button>' +
+      '<button class="btn" data-act="test-provider-key" data-id="' + k + '">اختبار</button>' +
+      '<button class="btn ghost" data-act="keyhelp" data-id="' + k + '">هات مفتاح</button>' +
+      '</div></div>';
+  });
+  h += '<div class="note" style="margin-bottom:14px">المفاتيح بتتخزن على جهازك بس، ومش بتتبعت لأي حاجة غير المزوّد نفسه. لو الاختبار فشل، البرنامج هيوريك رقم الخطأ ورسالة المزوّد زي ما هي.</div>';
 
-  h += '<div class="sec-t">الموديل الافتراضي للأدوات الجديدة</div>';
-  h += '<div class="card"><select class="inp" id="f-defmodel">' +
-    PROVIDERS.gemini.models.map(m => '<option value="' + m.id + '"' + (m.id === state.settings.model ? ' selected' : '') + '>' + esc(m.label) + '</option>').join('') +
-    '</select><div class="hint">تقدر تغيّر موديل أي أداة لوحدها من تعديل الأداة.</div></div>';
+  h += '<div class="sec-t">الموديل الافتراضي</div>';
+  h += '<div class="card"><div class="hint" style="margin:0">كل أداة بتختار الموديل بتاعها لوحدها من تاب «الأدوات». لو مفيش اختيار، بتستخدم أول موديل من مزوّدها.</div></div>';
 
   h += '<div class="sec-t">التطبيق</div>';
   h += '<div class="card"><div style="font-size:13.5px;line-height:1.7;margin-bottom:10px">لو فتحت البرنامج من لينك استضافة، تقدر تثبّته على الشاشة الرئيسية ويشتغل بأيقونته لوحده.</div>' +
@@ -762,9 +1022,11 @@ function back() { history.back(); }
 function saveTool() {
   const name = val('f-name').trim();
   const provider = val('f-prov') || 'gemini';
-  const model = val('f-model') || PROVIDERS[provider].defaultModel;
+  const custom = (val('f-model-custom') || '').trim();
+  const model = custom || val('f-model') || PROVIDERS[provider].defaultModel;
   const instructions = val('f-instr').trim();
   if (!name) { toast('اكتب اسم الأداة الأول'); const f = document.getElementById('f-name'); if (f) f.focus(); return; }
+  if (!hasKey(provider)) { toast('حط مفتاح ' + PROVIDERS[provider].label + ' الأول من الإعدادات'); return; }
 
   if (ui.editingId) {
     const t = toolById(ui.editingId);
@@ -861,7 +1123,7 @@ async function doSend() {
   if (!text) return;
   const members = groupMembers(g);
   if (!members.length) { toast('ضيف أداة للمجموعة الأول'); return; }
-  if (!hasKey()) { toast('حط مفتاح Gemini الأول من الإعدادات'); nav('settings'); return; }
+  if (!anyKey()) { toast('حط مفتاح مزوّد الأول من الإعدادات'); nav('settings'); return; }
 
   g.messages = g.messages || [];
   g.messages.push({ role: 'user', text: text, ts: Date.now() });
@@ -870,13 +1132,12 @@ async function doSend() {
   save();
   render();
 
-  const key = state.settings.key.trim();
   for (let i = 0; i < members.length; i++) {
     const m = members[i];
     ui.pending = [nameIn(g, m)];
     render();
     try {
-      const reply = await geminiChat(modelOf(m), key, m.instructions, contentsFor(g, m), state.settings.temperature);
+      const reply = await callModel(m, modelOf(m), m.instructions, contentsFor(g, m), state.settings.temperature);
       g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: reply, ts: Date.now() });
     } catch (e) {
       g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: '⚠️ ' + (e.message || 'حصل خطأ'), ts: Date.now(), error: true });
@@ -891,7 +1152,7 @@ async function doSend() {
     render();
     try {
       const sys = (sum.instructions ? sum.instructions + '\n\n' : '') + SUMMARY_SYSTEM;
-      const reply = await geminiChat(modelOf(sum), key, sys, contentsForSummary(g, sum.id), state.settings.temperature);
+      const reply = await callModel(sum, modelOf(sum), sys, contentsForSummary(g, sum.id), state.settings.temperature);
       g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: reply, ts: Date.now() });
     } catch (e) {
       g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: '⚠️ ' + (e.message || 'حصل خطأ'), ts: Date.now(), error: true });
@@ -906,24 +1167,45 @@ async function doSend() {
 }
 
 /* ---------- settings ---------- */
-function saveKey() {
-  state.settings.key = val('f-key').trim();
-  const dm = val('f-defmodel');
-  if (dm) state.settings.model = dm;
+function saveProviderKey(provId) {
+  const v = (val('f-key-' + provId) || '').trim();
+  state.settings.keys = state.settings.keys || {};
+  state.settings.keys[provId] = v;
   save();
-  toast(state.settings.key ? 'المفتاح اتحفظ' : 'المفتاح اتشال');
+  toast(v ? 'مفتاح ' + PROVIDERS[provId].label + ' اتحفظ' : 'مفتاح ' + PROVIDERS[provId].label + ' اتشال');
   render();
 }
 
-async function testKey() {
-  const key = val('f-key').trim() || state.settings.key;
+async function testProviderKey(provId) {
+  const typed = (val('f-key-' + provId) || '').trim();
+  const key = typed || keyOf(provId);
   if (!key) { toast('الصق المفتاح الأول'); return; }
-  toast('بنجرّب المفتاح…');
+  const model = (MODEL_CACHE[provId] && MODEL_CACHE[provId][0] && MODEL_CACHE[provId][0].id) || PROVIDERS[provId].defaultModel;
+  toast('بنجرّب مفتاح ' + PROVIDERS[provId].label + '…');
+  const backup = keyOf(provId);
   try {
-    await geminiChat(state.settings.model, key, 'رد بكلمة واحدة بس.', [{ role: 'user', text: 'قول: تمام' }], 0);
-    toast('المفتاح شغال ✓');
+    state.settings.keys[provId] = key;
+    const reply = await callModel({ provider: provId }, model, 'رد بكلمة واحدة بس.', [{ role: 'user', text: 'قول: تمام' }], 0);
+    toast('شغال ✓ ' + PROVIDERS[provId].label + ' رد: ' + String(reply).slice(0, 24));
   } catch (e) {
-    toast(e.message || 'المفتاح مش شغال');
+    toast('فشل الاختبار — التفاصيل في الرسالة');
+    showError(e.message || 'المفتاح مش شغال');
+  } finally {
+    state.settings.keys[provId] = backup;
+  }
+}
+
+async function fetchModelsFor(provId) {
+  toast('بجيب موديلات ' + PROVIDERS[provId].label + '…');
+  try {
+    const list = await listModels(provId);
+    if (!list.length) { toast('المزوّد رجّع قايمة فاضية'); return; }
+    MODEL_CACHE[provId] = list;
+    toast(list.length + ' موديل من ' + PROVIDERS[provId].label);
+    render();
+  } catch (e) {
+    toast('مش قادر أجيب الموديلات');
+    showError(e.message || 'حصل خطأ');
   }
 }
 
@@ -948,8 +1230,8 @@ function onImportFile(e) {
     try { parsed = JSON.parse(String(r.result)); } catch (err) { toast('الملف مش نسخة صحيحة'); return; }
     if (!parsed || (!Array.isArray(parsed.tools) && !Array.isArray(parsed.groups))) { toast('الملف مش نسخة صحيحة'); return; }
     const next = {
-      version: 3,
-      settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {}),
+      version: 4,
+      settings: normSettings(parsed.settings),
       tools: Array.isArray(parsed.tools) ? parsed.tools : [],
       groups: Array.isArray(parsed.groups) ? parsed.groups : []
     };
@@ -1065,12 +1347,14 @@ document.addEventListener('click', e => {
     save(); closeSheet(); ui.editingId = null; toast('اتشالت'); nav('tools'); return;
   }
   if (act === 'send') { doSend(); return; }
-  if (act === 'save-key') { saveKey(); return; }
-  if (act === 'test-key') { testKey(); return; }
+  if (act === 'save-provider-key') { saveProviderKey(id); return; }
+  if (act === 'test-provider-key') { testProviderKey(id); return; }
+  if (act === 'fetch-models') { fetchModelsFor(id); return; }
   if (act === 'keyhelp') {
-    sheet('<h3>مفتاح Gemini مجاني</h3><p>المفتاح من Google AI Studio، وبياخد دقيقة:</p>' +
-      '<div class="note" style="margin-bottom:14px">1. افتح aistudio.google.com/apikey<br>2. سجّل دخول بحساب جوجل<br>3. «Create API key» ← انسخ المفتاح<br>4. ارجع هنا والصقه في الإعدادات</div>' +
-      '<a class="btn pri wide" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="text-decoration:none;margin-bottom:10px">افتح Google AI Studio</a>' +
+    const pk = id && PROVIDERS[id] ? PROVIDERS[id] : PROVIDERS.gemini;
+    sheet('<h3>مفتاح ' + esc(pk.label) + '</h3><p>' + esc(pk.keySteps) + '</p>' +
+      '<div class="note" style="margin-bottom:14px">المفتاح بيتحط هنا في الإعدادات، ومش بيتبعت لحد غير ' + esc(pk.label) + ' نفسه.</div>' +
+      '<a class="btn pri wide" href="' + esc(pk.keyUrl) + '" target="_blank" rel="noopener" style="text-decoration:none;margin-bottom:10px">افتح صفحة المفاتيح</a>' +
       '<button class="btn wide ghost" data-act="close-sheet">تمام</button>');
     return;
   }
