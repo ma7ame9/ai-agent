@@ -1,5 +1,5 @@
 /* AI Agent — service worker (app shell offline) */
-const CACHE = 'aiagent-v4-0-0';
+const CACHE = 'aiagent-v4-1-0';
 const ASSETS = [
   './',
   './index.html',
