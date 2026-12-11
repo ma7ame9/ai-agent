@@ -202,92 +202,105 @@ window.AIAGENT_PWA = true;
 /* ================= AI Agent — core ================= */
 const LS_KEY = 'aiagent.v3';
 const LS_OLD = 'aiagent.v2';
-const APP_VERSION = '4.1.0';
+const APP_VERSION = '4.2.0';
 
-/* ---- providers ---- */
+/* ---- providers (free-capable ones first) ---- */
 const PROVIDERS = {
   gemini: {
     id: 'gemini', label: 'Gemini', kind: 'gemini',
     keyHint: 'مفتاح Gemini من Google AI Studio',
     keyUrl: 'https://aistudio.google.com/apikey',
     keySteps: 'افتح aistudio.google.com/apikey ← سجّل دخول بجوجل ← «Create API key» ← انسخ المفتاح',
+    freeLimits: 'مجاني مع مفتاح من استوديو جوجل. اللي مكتوب جنبه «بمفلوس» في القايمة مش داخل في المجاني. الحصة لكل موديل على حدة، وبتشوفها في صفحة الحدود في استوديو جوجل، وبتترجع نص الليل بتوقيت المحيط الهادئ. لو خلصت الحصة بيطلع خطأ رقم 429.',
     models: [
-      { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash · مستقر (الافتراضي)' },
-      { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite · مستقر وأرخص' },
-      { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen · الأحدث (بيبقى مشغول)' },
-      { id: 'gemini-4-neon', label: 'Gemini 4 Neon · الأحدث وأذكى' },
-      { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon · الأحدث والأقوى في التفكير' }
+      { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash · مجاني · مستقر (الافتراضي)', free: true },
+      { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite · مجاني · أسرع وأرخص', free: true },
+      { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen · مجاني · الأحدث (بيبقى مشغول)', free: true },
+      { id: 'gemini-4-neon', label: 'Gemini 4 Neon · بمفلوس · الأحدث وأذكى', free: false },
+      { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon · بمفلوس · الأقوى في التفكير', free: false }
     ],
-    // لو الموديل اللي اخترته مشغول: بنجرّب اللي بعده بالترتيب. المستقر الأول والأحدث في الآخر.
+    // اللي بعده بالترتيب: المجاني الأول، وبعده المدفوع.
     chain: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon'],
     defaultModel: 'gemini-3.8-flash'
-  },
-  openai: {
-    id: 'openai', label: 'OpenAI', kind: 'openai', base: 'https://api.openai.com/v1',
-    keyHint: 'مفتاح OpenAI (بيبدأ بـ sk-)',
-    keyUrl: 'https://platform.openai.com/api-keys',
-    keySteps: 'افتح platform.openai.com/api-keys ← «Create new secret key» ← انسخ المفتاح',
-    models: [
-      { id: 'gpt-6.2-astra', label: 'GPT-6.2 Astra · الأقوى' },
-      { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol' },
-      { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra' },
-      { id: 'gpt-6-luna', label: 'GPT-6 Luna · الأسرع' }
-    ],
-    chain: ['gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra', 'gpt-6-luna'],
-    defaultModel: 'gpt-6.2-astra'
-  },
-  anthropic: {
-    id: 'anthropic', label: 'Claude', kind: 'anthropic', base: 'https://api.anthropic.com/v1',
-    keyHint: 'مفتاح Anthropic (بيبدأ بـ sk-ant-)',
-    keyUrl: 'https://console.anthropic.com/settings/keys',
-    keySteps: 'افتح console.anthropic.com/settings/keys ← «Create Key» ← انسخ المفتاح',
-    models: [
-      { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5 · متوازن' },
-      { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 · الأسرع' },
-      { id: 'claude-opus-5-5', label: 'Claude Opus 5.5 · الأقوى' },
-      { id: 'claude-fable-5-2', label: 'Claude Fable 5.2' }
-    ],
-    chain: ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5', 'claude-fable-5-2'],
-    defaultModel: 'claude-sonnet-5-5'
-  },
-  groq: {
-    id: 'groq', label: 'Groq', kind: 'openai', base: 'https://api.groq.com/openai/v1',
-    keyHint: 'مفتاح Groq (بيبدأ بـ gsk_)',
-    keyUrl: 'https://console.groq.com/keys',
-    keySteps: 'افتح console.groq.com/keys ← «Create API Key» ← انسخ المفتاح',
-    models: [
-      { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B · Groq' },
-      { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B · أسرع حاجة' },
-      { id: 'gpt-oss-120b', label: 'GPT-OSS 120B · Groq' },
-      { id: 'qwen3.8-27b', label: 'Qwen 3.8 27B · Groq' }
-    ],
-    chain: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'gpt-oss-120b', 'qwen3.8-27b'],
-    defaultModel: 'llama-3.3-70b-versatile'
   },
   openrouter: {
     id: 'openrouter', label: 'OpenRouter', kind: 'openai', base: 'https://openrouter.ai/api/v1',
     keyHint: 'مفتاح OpenRouter (بيبدأ بـ sk-or-)',
     keyUrl: 'https://openrouter.ai/keys',
     keySteps: 'افتح openrouter.ai/keys ← سجّل دخول ← «Create Key» ← انسخ المفتاح',
+    freeLimits: 'الموديلات المجانية (اللي في آخر اسمها كلمة free) ليها: 20 طلب في الدقيقة، و50 طلب في اليوم لو شحنت أقل من 10 دولار، و1000 طلب في اليوم لو شحنت 10 دولار أو أكتر. لو الرصيد بقى بالسالب، حتى المجاني بيتوقف.',
     publicModels: true,
+    credits: true,
+    freeFallback: ['openrouter/free', 'google/gemma-4-31b-it:free', 'nvidia/nemotron-3.5-lightning:free'],
     models: [
-      { id: '~anthropic/claude-sonnet-latest', label: 'Claude Sonnet · OpenRouter' },
-      { id: '~openai/gpt-astra-latest', label: 'GPT Astra · OpenRouter' },
-      { id: '~google/gemini-hydrogen-latest', label: 'Gemini Hydrogen · OpenRouter' },
-      { id: 'x-ai/grok-4.7', label: 'Grok 4.7 · OpenRouter' },
-      { id: 'deepseek/deepseek-v4.1-flash-1017', label: 'DeepSeek 4.1 Flash · OpenRouter' },
-      { id: 'qwen/qwen4-max', label: 'Qwen 4 Max · OpenRouter' },
-      { id: 'mistralai/mistral-large-4-0', label: 'Mistral Large 4 · OpenRouter' },
-      { id: 'google/gemini-4-carbon', label: 'Gemini 4 Carbon · OpenRouter' }
+      { id: 'openrouter/free', label: 'Free Models Router · مجاني · OpenRouter يختار موديل مجاني', free: true },
+      { id: 'google/gemma-4-31b-it:free', label: 'Gemma 4 31B · مجاني', free: true },
+      { id: 'nvidia/nemotron-3.5-lightning:free', label: 'Nemotron 3.5 Lightning · مجاني', free: true },
+      { id: 'meta/muse-ember-1.1:free', label: 'Muse Ember 1.1 · مجاني', free: true },
+      { id: '~anthropic/claude-sonnet-latest', label: 'Claude Sonnet · بمفلوس', free: false },
+      { id: '~openai/gpt-astra-latest', label: 'GPT Astra · بمفلوس', free: false },
+      { id: '~google/gemini-hydrogen-latest', label: 'Gemini Hydrogen · بمفلوس', free: false },
+      { id: 'x-ai/grok-4.7', label: 'Grok 4.7 · بمفلوس', free: false },
+      { id: 'deepseek/deepseek-v4.1-flash-1017', label: 'DeepSeek 4.1 Flash · بمفلوس', free: false },
+      { id: 'qwen/qwen4-max', label: 'Qwen 4 Max · بمفلوس', free: false },
+      { id: 'mistralai/mistral-large-4-0', label: 'Mistral Large 4 · بمفلوس', free: false }
     ],
-    chain: ['~anthropic/claude-sonnet-latest', '~openai/gpt-astra-latest', '~google/gemini-hydrogen-latest', 'x-ai/grok-4.7', 'deepseek/deepseek-v4.1-flash-1017', 'qwen/qwen4-max', 'mistralai/mistral-large-4-0', 'google/gemini-4-carbon'],
-    defaultModel: '~anthropic/claude-sonnet-latest'
+    chain: ['openrouter/free', 'google/gemma-4-31b-it:free', 'nvidia/nemotron-3.5-lightning:free', 'meta/muse-ember-1.1:free',
+            '~anthropic/claude-sonnet-latest', '~openai/gpt-astra-latest', '~google/gemini-hydrogen-latest', 'x-ai/grok-4.7',
+            'deepseek/deepseek-v4.1-flash-1017', 'qwen/qwen4-max', 'mistralai/mistral-large-4-0'],
+    defaultModel: 'openrouter/free'
+  },
+  groq: {
+    id: 'groq', label: 'Groq', kind: 'openai', base: 'https://api.groq.com/openai/v1',
+    keyHint: 'مفتاح Groq (بيبدأ بـ gsk_)',
+    keyUrl: 'https://console.groq.com/keys',
+    keySteps: 'افتح console.groq.com/keys ← «Create API Key» ← انسخ المفتاح',
+    freeLimits: 'الخطة المجانية فيها 3 موديلات بس (اللي مكتوب جنبها «مجاني» في القايمة): 30 طلب في الدقيقة، و1000 طلب في اليوم، و8 آلاف توكن في الدقيقة، و200 ألف توكن في اليوم لكل موديل. موديلات Llama مش داخلة في المجاني.',
+    models: [
+      { id: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B · مجاني · Groq', free: true },
+      { id: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B · مجاني · Groq', free: true },
+      { id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B · مجاني · Groq', free: true },
+      { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B · بمفلوس · Groq', free: false },
+      { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B · بمفلوس · Groq', free: false }
+    ],
+    chain: ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b', 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
+    defaultModel: 'openai/gpt-oss-120b'
+  },
+  anthropic: {
+    id: 'anthropic', label: 'Claude', kind: 'anthropic', base: 'https://api.anthropic.com/v1',
+    keyHint: 'مفتاح Anthropic (بيبدأ بـ sk-ant-)',
+    keyUrl: 'https://console.anthropic.com/settings/keys',
+    keySteps: 'افتح console.anthropic.com/settings/keys ← «Create Key» ← انسخ المفتاح',
+    freeLimits: 'مفيش طبقة مجانية هنا — كل موديلات Claude بمفلوس. لو عايز تجرب كلود ببلاش، استخدم موديل مجاني من OpenRouter.',
+    models: [
+      { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5 · بمفلوس', free: false },
+      { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 · بمفلوس', free: false },
+      { id: 'claude-opus-5-5', label: 'Claude Opus 5.5 · بمفلوس', free: false },
+      { id: 'claude-fable-5-2', label: 'Claude Fable 5.2 · بمفلوس', free: false }
+    ],
+    chain: ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5', 'claude-fable-5-2'],
+    defaultModel: 'claude-sonnet-5-5'
+  },
+  openai: {
+    id: 'openai', label: 'OpenAI', kind: 'openai', base: 'https://api.openai.com/v1',
+    keyHint: 'مفتاح OpenAI (بيبدأ بـ sk-)',
+    keyUrl: 'https://platform.openai.com/api-keys',
+    keySteps: 'افتح platform.openai.com/api-keys ← «Create new secret key» ← انسخ المفتاح',
+    freeLimits: 'مفيش طبقة مجانية هنا، وكمان المتصفح مش بيقدر يكلّم OpenAI مباشرة. لموديلات GPT استخدم مفتاح OpenRouter.',
+    models: [
+      { id: 'gpt-6.2-astra', label: 'GPT-6.2 Astra · بمفلوس', free: false },
+      { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol · بمفلوس', free: false },
+      { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra · بمفلوس', free: false },
+      { id: 'gpt-6-luna', label: 'GPT-6 Luna · بمفلوس', free: false }
+    ],
+    chain: ['gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra', 'gpt-6-luna'],
+    defaultModel: 'gpt-6.2-astra'
   }
 };
 
 const DEFAULT_STATE = {
   version: 5,
-  settings: { keys: { gemini: '', openai: '', anthropic: '', groq: '', openrouter: '' }, model: 'gemini-3.8-flash', temperature: 0.8 },
+  settings: { keys: { gemini: '', openai: '', anthropic: '', groq: '', openrouter: '' }, model: 'gemini-3.8-flash', temperature: 0.8, maxTokens: 4096, balance: {} },
   tools: [],    // { id, name, provider, model, instructions, createdAt }
   groups: []    // { id, name, toolIds:[], names:{toolId:name}, summaryToolId, messages:[] }
 };
@@ -304,7 +317,9 @@ function normSettings(s) {
   return {
     keys: keys,
     model: s.model || DEFAULT_STATE.settings.model,
-    temperature: (typeof s.temperature === 'number' ? s.temperature : 0.8)
+    temperature: (typeof s.temperature === 'number' ? s.temperature : 0.8),
+    maxTokens: clampTokens(s.maxTokens),
+    balance: s.balance || {}
   };
 }
 function keyOf(id) { return ((state.settings.keys || {})[id] || '').trim(); }
@@ -374,7 +389,7 @@ function groupById(id) { return state.groups.find(g => g.id === id) || null; }
 function providerOf(tool) { return PROVIDERS[(tool && tool.provider) || 'gemini'] || PROVIDERS.gemini; }
 function modelOf(tool) {
   const p = providerOf(tool);
-  return (tool && tool.model) || p.defaultModel;
+  return (tool && tool.model) || defaultModelFor(p.id);
 }
 function nameIn(group, tool) {
   if (!group || !tool) return '';
@@ -461,6 +476,78 @@ window.addEventListener('popstate', e => {
 const API_TIMEOUT_MS = 180000;
 const MODEL_CACHE = {};
 
+const DEFAULT_MAX_TOKENS = 4096;
+function clampTokens(v) {
+  const x = Math.round(Number(v));
+  if (!isFinite(x) || x <= 0) return DEFAULT_MAX_TOKENS;
+  return Math.max(256, Math.min(16384, x));
+}
+function toolMax(t) {
+  return clampTokens((t && t.maxTokens) || (state.settings && state.settings.maxTokens) || DEFAULT_MAX_TOKENS);
+}
+function defaultModelFor(provId) {
+  const p = PROVIDERS[provId] || PROVIDERS.gemini;
+  const free = (p.models || []).filter(m => m.free);
+  return (free[0] && free[0].id) || p.defaultModel || (p.models[0] && p.models[0].id);
+}
+function isFreeModel(provId, id) {
+  const p = PROVIDERS[provId];
+  const m = (p && p.models || []).filter(x => x.id === id)[0];
+  return !!(m && m.free) || /:free$/.test(String(id)) || id === 'openrouter/free';
+}
+function fmtMoney(v) { const x = Number(v) || 0; return '$' + (Math.round(x * 100) / 100); }
+
+const FREE_CACHE = {};
+/* Zero-cost model ids straight from the provider's own catalogue (never a guessed list). */
+async function freeModelIds(provId) {
+  const p = PROVIDERS[provId];
+  if (FREE_CACHE[provId] && FREE_CACHE[provId].length) return FREE_CACHE[provId];
+  if (!p.publicModels) return p.freeFallback || [];
+  const data = await httpJson(p.base + '/models', { headers: { 'Content-Type': 'application/json' } }, provId);
+  const rows = [];
+  (data.data || []).forEach(m => {
+    const pr = m.pricing || {};
+    let zero = false;
+    try { zero = Number(pr.prompt) === 0 && Number(pr.completion) === 0; } catch (e) { zero = false; }
+    const mods = (m.architecture && m.architecture.output_modalities) || ['text'];
+    const isText = mods.indexOf('text') >= 0 && mods.indexOf('audio') < 0;
+    const bad = /toolcall|guard|embed|rerank|moderation|lyria|whisper|tts/i.test(String(m.id));
+    if (m.id && zero && isText && !bad) rows.push(String(m.id));
+  });
+  const pref = [/^openrouter\/free$/, /^google\/gemma/i, /^nvidia\/nemotron/i, /^meta\//i, /^qwen\//i, /^mistralai\//i, /^deepseek\//i, /^liquid\//i];
+  const rank = id => { const k = pref.findIndex(re => re.test(id)); return k < 0 ? 99 : k; };
+  rows.sort((a, b) => rank(a) - rank(b) ||
+    ((a.indexOf(':free') >= 0 ? 0 : 1) - (b.indexOf(':free') >= 0 ? 0 : 1)) ||
+    a.localeCompare(b));
+  FREE_CACHE[provId] = rows.slice(0, 6);
+  return FREE_CACHE[provId];
+}
+
+async function fetchCredits(provId) {
+  const p = PROVIDERS[provId];
+  if (!p.credits) throw new Error('المزوّد ده مش بيعرض الرصيد من هنا.');
+  const key = keyOf(provId);
+  if (!key) throw new Error('حط مفتاح ' + p.label + ' الأول.');
+  const data = await httpJson(p.base + '/credits',
+    { headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' } }, provId);
+  const d = (data && data.data) || {};
+  const total = Number(d.total_credits || 0), used = Number(d.total_usage || 0);
+  const bal = { total: total, used: used, left: total - used, at: Date.now() };
+  // /key also reports the free-model daily counter and its ceiling.
+  try {
+    const kd = await httpJson(p.base + '/key',
+      { headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' } }, provId);
+    const kk = (kd && kd.data) || {};
+    const fd = kk.free_model_daily_requests;
+    if (fd && typeof fd === 'object') { bal.freeUsed = Number(fd.count || 0); bal.freeLimit = Number(fd.limit || 0); }
+    if (kk.limit_remaining !== undefined) bal.keyLeft = Number(kk.limit_remaining);
+  } catch (e) { /* /key is optional */ }
+  state.settings.balance = state.settings.balance || {};
+  state.settings.balance[provId] = bal;
+  save();
+  return bal;
+}
+
 function parseErr(data, raw) {
   let d = data;
   if (Array.isArray(d)) d = d[0];                       // the Interactions API wraps errors in an array
@@ -486,7 +573,7 @@ function apiError(status, message, reason, provId) {
   if (status === 400 && /api[_ ]?key|API_KEY_INVALID|invalid.*key/i.test(all)) hint = 'المفتاح غلط أو مش مظبوط.';
   else if (status === 400 && /FAILED_PRECONDITION|not available in your country|billing|verif/i.test(all)) hint = 'المفتاح مش متاح في بلدك أو المشروع محتاج تفعيل/دفع.';
   else if (status === 401) hint = 'المفتاح غلط أو اتلغى.';
-  else if (status === 402) hint = 'رصيد الحساب خلص.';
+  else if (status === 402) hint = 'رصيدك عند ' + label + ' مش كفاية. يا تشحن الرصيد، يا تختار موديل مجاني.';
   else if (status === 403) hint = 'المفتاح مش مسموح له بالطلب ده، أو المشروع موقوف.';
   else if (status === 404) hint = 'الموديل ده مش موجود للمفتاح ده. اختار موديل تاني.';
   else if (status === 429) hint = 'عدّيت حد الاستخدام. استنى شوية وجرّب.';
@@ -520,6 +607,14 @@ async function httpJson(url, opts, provId) {
     err.providerMessage = parsed.message;
     err.reason = parsed.reason;
     err.retryable = (res.status >= 500 || res.status === 429);
+    // 402 = not enough credit. OpenRouter says how many tokens the balance covers; use that number.
+    const lowCredit = (res.status === 402) ||
+      /insufficient_quota|more credits|can only afford|out of credit|credit balance/i.test(parsed.message + ' ' + parsed.reason);
+    if (lowCredit) {
+      err.credit = true;
+      const m = /afford\s+(\d+)/i.exec(parsed.message) || /up to\s+(\d+)\s*tokens/i.exec(parsed.message);
+      err.affordable = m ? Number(m[1]) : 0;
+    }
     throw err;
   }
   if (!data) throw new Error('رد غير مفهوم من السيرفر (HTTP ' + res.status + '). جرّب تاني.');
@@ -534,16 +629,16 @@ async function httpJson(url, opts, provId) {
 const OVERLOAD_STATUS = { 429: 1, 500: 1, 502: 1, 503: 1, 504: 1, 529: 1 };
 function isOverload(e) { return !!(e && OVERLOAD_STATUS[e.status]); }
 
-function tryOnce(provId, modelId, key, system, messages, temperature) {
+function tryOnce(provId, modelId, key, system, messages, temperature, maxTokens) {
   const p = PROVIDERS[provId];
-  if (p.kind === 'anthropic') return callAnthropic(modelId, key, system, messages, temperature);
-  if (p.kind === 'openai') return callOpenAICompatible(provId, modelId, key, system, messages, temperature);
-  return callGemini(modelId, key, system, messages, temperature);
+  if (p.kind === 'anthropic') return callAnthropic(modelId, key, system, messages, temperature, maxTokens);
+  if (p.kind === 'openai') return callOpenAICompatible(provId, modelId, key, system, messages, temperature, maxTokens);
+  return callGemini(modelId, key, system, messages, temperature, maxTokens);
 }
 
 
 /* ---- Gemini (legacy generateContent endpoint) ---- */
-async function callGemini(model, key, system, messages, temperature) {
+async function callGemini(model, key, system, messages, temperature, maxTokens) {
   const body = {
     contents: (messages || []).map(m => ({
       role: m.role === 'model' ? 'model' : 'user',
@@ -551,11 +646,13 @@ async function callGemini(model, key, system, messages, temperature) {
     }))
   };
   if (system && system.trim()) body.systemInstruction = { parts: [{ text: system.trim() }] };
+  const gc = { maxOutputTokens: clampTokens(maxTokens) };
   // Gemini 4 / 3.6+ ignore temperature and warn; only send it where it still applies.
-  // maxOutputTokens is left out on purpose: the model default (64K on Gemini 4) is what Google recommends.
-  if (!/^gemini-(4|3\.[6-9])/.test(model) && Number(temperature) >= 0) {
-    body.generationConfig = { temperature: Number(temperature) };
-  }
+  if (!/^gemini-(4|3\.[6-9])/.test(model) && Number(temperature) >= 0) gc.temperature = Number(temperature);
+  // Gemini 4 thinks first and thinking is billed against maxOutputTokens, so keep thinking light
+  // and leave the budget for the answer (Google's enum values are upper case in REST).
+  if (/^gemini-4/.test(model)) gc.thinkingConfig = { thinkingLevel: 'LOW' };
+  body.generationConfig = gc;
   const data = await httpJson(
     'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
     { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) },
@@ -569,7 +666,7 @@ async function callGemini(model, key, system, messages, temperature) {
   if (!text) {
     const fr = (cand && cand.finishReason) || '';
     if (fr === 'SAFETY' || fr === 'PROHIBITED_CONTENT') throw new Error('الرد اترفض من فلتر الأمان (' + fr + '). جرّب تصيغه بطريقة تانية.');
-    if (fr === 'MAX_TOKENS') throw new Error('الرد اتقطع لأنه طويل (MAX_TOKENS). جرّب تقصّر السؤال أو تقسمه.');
+    if (fr === 'MAX_TOKENS') throw new Error('الرد اتقطع لأنه طويل (MAX_TOKENS). زوّد «أقصى طول للرد» في إعدادات الأداة أو قصّر السؤال.');
     if (fr === 'RECITATION') throw new Error('الرد اتوقف (RECITATION). جرّب تصيغه بطريقة تانية.');
     throw new Error('الموديل رجّع رد فاضي' + (fr ? ' (finishReason: ' + fr + ')' : '') + '. جرّب تاني.');
   }
@@ -577,12 +674,12 @@ async function callGemini(model, key, system, messages, temperature) {
 }
 
 /* ---- OpenAI, Groq, OpenRouter (same chat/completions shape) ---- */
-async function callOpenAICompatible(provId, model, key, system, messages, temperature) {
+async function callOpenAICompatible(provId, model, key, system, messages, temperature, maxTokens) {
   const p = PROVIDERS[provId];
   const msgs = [];
   if (system && system.trim()) msgs.push({ role: 'system', content: system.trim() });
   (messages || []).forEach(m => msgs.push({ role: m.role === 'model' ? 'assistant' : 'user', content: m.text }));
-  const body = { model: model, messages: msgs };
+  const body = { model: model, messages: msgs, max_completion_tokens: clampTokens(maxTokens) };
   if (Number(temperature) >= 0) body.temperature = Math.min(2, Number(temperature));
   const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
   if (provId === 'openrouter') {
@@ -596,13 +693,14 @@ async function callOpenAICompatible(provId, model, key, system, messages, temper
   if (!text) {
     const fr = (ch && ch.finishReason) || '';
     if (fr === 'content_filter') throw new Error('الرد اترفض من فلتر المحتوى. جرّب تصيغه بطريقة تانية.');
+    if (fr === 'length') throw new Error('الرد اتقطع لأنه طويل (length). زوّد «أقصى طول للرد» في إعدادات الأداة أو قصّر السؤال.');
     throw new Error('الموديل رجّع رد فاضي' + (fr ? ' (finishReason: ' + fr + ')' : '') + '. جرّب تاني.');
   }
   return text;
 }
 
 /* ---- Claude (Anthropic messages API) ---- */
-async function callAnthropic(model, key, system, messages, temperature) {
+async function callAnthropic(model, key, system, messages, temperature, maxTokens) {
   const merged = [];
   (messages || []).forEach(m => {
     const role = m.role === 'model' ? 'assistant' : 'user';
@@ -611,7 +709,7 @@ async function callAnthropic(model, key, system, messages, temperature) {
     else merged.push({ role: role, content: m.text });
   });
   if (!merged.length || merged[0].role !== 'user') merged.unshift({ role: 'user', content: '(كمّل من غير سؤال جديد)' });
-  const body = { model: model, max_tokens: 8192, messages: merged };
+  const body = { model: model, max_tokens: clampTokens(maxTokens), messages: merged };
   if (system && system.trim()) body.system = system.trim();
   if (Number(temperature) >= 0) body.temperature = Math.min(1, Number(temperature));
   const data = await httpJson('https://api.anthropic.com/v1/messages', {
@@ -626,13 +724,11 @@ async function callAnthropic(model, key, system, messages, temperature) {
   }, 'anthropic');
   const text = (data.content || []).filter(b => b && b.type === 'text').map(b => b.text || '').join('').trim();
   if (!text) throw new Error('الموديل رجّع رد فاضي (stop_reason: ' + (data.stop_reason || '؟') + '). جرّب تاني.');
+  if (data.stop_reason === 'max_tokens') return text + '\n\n[الرد اتقطع عند الحد — زوّد «أقصى طول للرد» لو محتاج الباقي]';
   return text;
 }
 
-/* Ask the chosen model first. If the provider is busy: retry it once, then walk the
-   provider's chain (stable first, newest last) and use the first model that answers.
-   Returns which model actually answered, so the app can say so. */
-async function callModel(tool, modelId, system, messages, temperature) {
+async function callModel(tool, modelId, system, messages, temperature, maxTokens) {
   const provId = (tool && tool.provider) || 'gemini';
   const p = PROVIDERS[provId] || PROVIDERS.gemini;
   const key = keyOf(provId);
@@ -643,34 +739,76 @@ async function callModel(tool, modelId, system, messages, temperature) {
   add(modelId);
   (p.chain || (p.models || []).map(m => m.id)).forEach(add);
 
+  let budget = clampTokens(maxTokens);
   const tried = [];
   let lastErr = null;
+  let creditBlocked = false;
+  let cutDone = false;
+
   for (let i = 0; i < chain.length; i++) {
     const id = chain[i];
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const text = await tryOnce(provId, id, key, system, messages, temperature);
-        return { text: text, model: id, tried: tried.slice() };
+        const text = await tryOnce(provId, id, key, system, messages, temperature, budget);
+        return { text: text, model: id, maxTokens: budget, tried: tried.slice(), free: isFreeModel(provId, id) };
       } catch (e) {
         lastErr = e;
-        if (!isOverload(e)) throw e;      // key / permission / bad-request: switching model will not help
+        if (e.credit) {
+          tried.push({ model: id, status: 402 });
+          const affordable = Number(e.affordable || 0);
+          if (!cutDone && affordable >= 128 && affordable < budget) {
+            cutDone = true;                       // once: ask again with the ceiling the balance covers
+            budget = Math.max(128, Math.floor(affordable * 0.9));
+            attempt = -1;
+            continue;
+          }
+          creditBlocked = true;
+          break;                                  // no credit: stop trying paid models
+        }
+        if (!isOverload(e)) throw e;              // key / permission / bad request: switching model will not help
         tried.push({ model: id, status: e.status || 0 });
         if (attempt === 0) await new Promise(r => setTimeout(r, 1500));
       }
     }
+    if (creditBlocked) break;
   }
+
+  // FIRST fallback when the balance is short: the same provider's zero-cost models.
+  if (creditBlocked && p.freeFallback) {
+    let free = [];
+    try { free = await freeModelIds(provId); } catch (e) { free = p.freeFallback || []; }
+    for (let i = 0; i < free.length && i < 3; i++) {
+      try {
+        const text = await tryOnce(provId, free[i], key, system, messages, temperature, budget);
+        return { text: text, model: free[i], maxTokens: budget, tried: tried.slice(), free: true };
+      } catch (e) {
+        lastErr = e;
+        tried.push({ model: free[i], status: e.status || 0 });
+        if (!isOverload(e) && !e.credit) throw e;
+      }
+    }
+  }
+
   const uniq = [];
   tried.forEach(t => { if (uniq.indexOf(t.model) < 0) uniq.push(t.model); });
   const names = uniq.map(m => modelShort(m)).join('، ');
   const lastStatus = lastErr && lastErr.status ? lastErr.status : '؟';
   const lastMsg = (lastErr && (lastErr.providerMessage || lastErr.message)) || 'من غير رسالة';
-  const err = new Error('كل موديلات ' + p.label + ' كانت مشغولة دلوقتي (جرّبت: ' + names + '). ' +
-    'ده ازدحام عند ' + p.label + '، مش مشكلة في مفتاحك. جرّب بعد دقيقة أو غيّر موديل الأداة.\n\n' +
-    'آخر رد من ' + p.label + ' (HTTP ' + lastStatus + '): ' + lastMsg);
-  err.status = lastErr ? lastErr.status : 0;
-  err.allBusy = true;
+  let text;
+  if (creditBlocked) {
+    text = p.freeFallback
+      ? 'رصيدك عند ' + p.label + ' مش كفاية للموديلات المدفوعة (جرّبت: ' + names + ')، والموديلات المجانية مش بترد دلوقتي.\n\nقدامك حاجتين: تشحن الرصيد من ' + p.keyUrl + '، أو تختار موديل مجاني من إعدادات الأداة.'
+      : 'رصيدك عند ' + p.label + ' مش كفاية. اشحن الرصيد من ' + p.keyUrl + '، أو استخدم مزوّد فيه موديلات مجانية زي Gemini أو OpenRouter أو Groq.';
+  } else {
+    text = 'كل موديلات ' + p.label + ' كانت مشغولة دلوقتي (جرّبت: ' + names + '). ده ازدحام عند ' + p.label + '، مش مشكلة في مفتاحك. جرّب بعد دقيقة أو غيّر موديل الأداة.';
+  }
+  const err = new Error(text + '\n\nآخر رد من ' + p.label + ' (HTTP ' + lastStatus + '): ' + lastMsg);
+  err.status = lastStatus;
+  err.allBusy = !creditBlocked;
+  err.noCredit = creditBlocked;
   throw err;
 }
+
 /* ---- live model list from the provider ---- */
 async function listModels(provId) {
   const p = PROVIDERS[provId];
@@ -705,6 +843,11 @@ function modelOptions(provId, prov, current) {
   (prov.models || []).forEach(add);
   if (current) add({ id: current, label: current });
   return out;
+}
+
+function fmtLtr(text) {
+  return esc(String(text == null ? '' : text))
+    .replace(/([A-Za-z0-9:][A-Za-z0-9._\/:\-]*)/g, '<span dir="ltr" style="unicode-bidi:isolate">$1</span>');
 }
 
 function showError(msg, title) {
@@ -845,7 +988,7 @@ function toolEditView() {
   const avail = providersWithKey();
   const provId = t ? (t.provider || 'gemini') : (avail[0] || 'gemini');
   const prov = PROVIDERS[provId] || PROVIDERS.gemini;
-  const model = t ? modelOf(t) : prov.defaultModel;
+  const model = t ? modelOf(t) : defaultModelFor(provId);
   const models = modelOptions(provId, prov, model);
   let h = '<header class="hdr"><button class="iconbtn" data-act="back" aria-label="رجوع">→</button>' +
     '<div class="ttl"><h1>' + (isNew ? 'أداة جديدة' : 'تعديل الأداة') + '</h1>' +
@@ -871,7 +1014,7 @@ function toolEditView() {
   h += '<div class="field"><label>الموديل</label><select class="inp" id="f-model">' +
     models.map(m => '<option value="' + esc(m.id) + '"' + (m.id === model ? ' selected' : '') + '>' + esc(m.label) + '</option>').join('') +
     '</select>' +
-    '<div class="hint">' + (MODEL_CACHE[provId] ? 'القايمة دي جاية من ' + esc(prov.label) + ' نفسه.' : 'دي القايمة الجاهزة. تقدر تجيب كل موديلات ' + esc(prov.label) + ' من زرار تحت.') + '</div>' +
+    '<div class="hint">' + (MODEL_CACHE[provId] ? 'القايمة دي جاية من ' + esc(prov.label) + ' نفسه.' : 'دي القايمة الجاهزة. تقدر تجيب كل موديلات ' + esc(prov.label) + ' من زرار تحت.') + ' الموديلات المجانية الأول — اللي جنبه «بمفلوس» بيحتاج رصيد.' + '</div>' +
     '<div style="height:8px"></div><button class="btn wide ghost" data-act="fetch-models" data-id="' + provId + '">جيب كل موديلات ' + esc(prov.label) + '</button></div>';
 
   if (provId === 'openai') {
@@ -881,6 +1024,10 @@ function toolEditView() {
   h += '<div class="field"><label>أو اكتب اسم الموديل بنفسك (اختياري)</label>' +
     '<input class="inp" id="f-model-custom" dir="ltr" placeholder="' + esc(prov.defaultModel) + '" autocomplete="off" spellcheck="false">' +
     '<div class="hint">لو الموديل مش في القايمة، اكتبه هنا — ده اللي هيتستخدم.</div></div>';
+
+  h += '<div class="field"><label>أقصى طول للرد (توكنز)</label>' +
+    '<input class="inp" id="f-maxtok" type="number" inputmode="numeric" min="256" max="16384" step="256" value="' + toolMax(t) + '" dir="ltr">' +
+    '<div class="hint">٤٠٩٦ مناسب لمعظم الردود. كل ما تزوّده الرد يقدر يبقى أطول. OpenRouter بيحسب التكلفة على الرقم ده قبل ما يرد، فلو رصيدك قليل اختار رقم أصغر أو موديل مجاني.</div></div>';
 
   h += '<div class="field"><label>تعليمات ثابتة (اختياري)</label>' +
     '<textarea class="inp" id="f-instr" placeholder="مثال: انت مساعد ماركتنج. ردودك قصيرة وعملية، وبلغة مصرية بسيطة.">' + esc(t ? t.instructions || '' : '') + '</textarea>' +
@@ -941,7 +1088,8 @@ function msgHtml(g, m) {
   return '<div class="msg ai' + (m.error ? ' err' : '') + (isSum ? ' sum' : '') + '">' +
     '<span class="who">' + (isSum ? 'خلاصة · ' : '') + esc(m.name || '') +
     (real ? ' <span class="who-tool" dir="ltr">' + esc(real) + '</span>' : '') +
-    (switched ? ' <span class="who-tool">· الموديل الأساسي كان مشغول</span>' : '') + '</span>' +
+    (switched ? ' <span class="who-tool">· الموديل الأساسي كان مشغول</span>' : '') +
+    (m.free ? ' <span class="who-tool">· مجاني</span>' : '') + '</span>' +
     esc(m.text) + '</div>';
 }
 
@@ -1013,7 +1161,19 @@ function settingsView() {
       '<button class="btn" data-act="save-provider-key" data-id="' + k + '">حفظ</button>' +
       '<button class="btn" data-act="test-provider-key" data-id="' + k + '">اختبار</button>' +
       '<button class="btn ghost" data-act="keyhelp" data-id="' + k + '">هات مفتاح</button>' +
-      '</div></div>';
+      '</div>';
+    if (p.freeLimits) h += '<div class="hint" style="margin-top:8px">' + fmtLtr(p.freeLimits) + '</div>';
+    if (p.credits) {
+      const bal = (state.settings.balance || {})[k];
+      h += '<div style="height:8px"></div><button class="btn wide ghost" data-act="check-credits" data-id="' + k + '">اعرف رصيدي</button>';
+      let line = 'الرصيد بيبان هنا بعد ما تضغط «اعرف رصيدي».';
+      if (bal) {
+        line = 'الباقي: <b dir="ltr">' + esc(fmtMoney(bal.left)) + '</b> · شحنت ' + esc(fmtMoney(bal.total)) + ' واستخدمت ' + esc(fmtMoney(bal.used));
+        if (bal.freeLimit) line += '<br>طلبات الموديلات المجانية النهاردة: <b dir="ltr">' + esc(String(bal.freeUsed || 0)) + '/' + esc(String(bal.freeLimit)) + '</b>';
+      }
+      h += '<div class="hint" style="margin-top:6px;text-align:center">' + line + '</div>';
+    }
+    h += '</div>';
   });
   h += '<div class="note" style="margin-bottom:14px">المفاتيح بتتخزن على جهازك بس، ومش بتتبعت لأي حاجة غير المزوّد نفسه. لو الاختبار فشل، البرنامج هيوريك رقم الخطأ ورسالة المزوّد زي ما هي.</div>';
 
@@ -1080,16 +1240,17 @@ function saveTool() {
   const custom = (val('f-model-custom') || '').trim();
   const model = custom || val('f-model') || PROVIDERS[provider].defaultModel;
   const instructions = val('f-instr').trim();
+  const maxtok = clampTokens(val('f-maxtok'));
   if (!name) { toast('اكتب اسم الأداة الأول'); const f = document.getElementById('f-name'); if (f) f.focus(); return; }
   if (!hasKey(provider)) { toast('حط مفتاح ' + PROVIDERS[provider].label + ' الأول من الإعدادات'); return; }
 
   if (ui.editingId) {
     const t = toolById(ui.editingId);
     if (!t) { nav('tools'); return; }
-    t.name = name; t.provider = provider; t.model = model; t.instructions = instructions;
+    t.name = name; t.provider = provider; t.model = model; t.instructions = instructions; t.maxTokens = maxtok;
     save(); toast('اتحفظ التعديل'); nav('tools', { editingId: null });
   } else {
-    const t = { id: uid('t'), name: name, provider: provider, model: model, instructions: instructions, createdAt: Date.now() };
+    const t = { id: uid('t'), name: name, provider: provider, model: model, instructions: instructions, maxTokens: maxtok, createdAt: Date.now() };
     state.tools.push(t);
     save(); toast('الأداة اتضافت');
     nav('tools', { editingId: null });
@@ -1192,8 +1353,8 @@ async function doSend() {
     ui.pending = [nameIn(g, m)];
     render();
     try {
-      const out = await callModel(m, modelOf(m), m.instructions, contentsFor(g, m), state.settings.temperature);
-      g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: out.text, usedModel: out.model, ts: Date.now() });
+      const out = await callModel(m, modelOf(m), m.instructions, contentsFor(g, m), state.settings.temperature, toolMax(m));
+      g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: out.text, usedModel: out.model, free: out.free, ts: Date.now() });
     } catch (e) {
       g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: '⚠️ ' + (e.message || 'حصل خطأ'), ts: Date.now(), error: true });
     }
@@ -1207,8 +1368,8 @@ async function doSend() {
     render();
     try {
       const sys = (sum.instructions ? sum.instructions + '\n\n' : '') + SUMMARY_SYSTEM;
-      const out2 = await callModel(sum, modelOf(sum), sys, contentsForSummary(g, sum.id), state.settings.temperature);
-      g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: out2.text, usedModel: out2.model, ts: Date.now() });
+      const out2 = await callModel(sum, modelOf(sum), sys, contentsForSummary(g, sum.id), state.settings.temperature, toolMax(sum));
+      g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: out2.text, usedModel: out2.model, free: out2.free, ts: Date.now() });
     } catch (e) {
       g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: '⚠️ ' + (e.message || 'حصل خطأ'), ts: Date.now(), error: true });
     }
@@ -1235,18 +1396,29 @@ async function testProviderKey(provId) {
   const typed = (val('f-key-' + provId) || '').trim();
   const key = typed || keyOf(provId);
   if (!key) { toast('الصق المفتاح الأول'); return; }
-  const model = (MODEL_CACHE[provId] && MODEL_CACHE[provId][0] && MODEL_CACHE[provId][0].id) || PROVIDERS[provId].defaultModel;
+  const model = (MODEL_CACHE[provId] && MODEL_CACHE[provId][0] && MODEL_CACHE[provId][0].id) || defaultModelFor(provId);
   toast('بنجرّب مفتاح ' + PROVIDERS[provId].label + '…');
   const backup = keyOf(provId);
   try {
     state.settings.keys[provId] = key;
-    const out = await callModel({ provider: provId }, model, 'رد بكلمة واحدة بس.', [{ role: 'user', text: 'قول: تمام' }], 0);
+    const out = await callModel({ provider: provId }, model, 'رد بكلمة واحدة بس.', [{ role: 'user', text: 'قول: تمام' }], 0, DEFAULT_MAX_TOKENS);
     toast('شغال ✓ ' + PROVIDERS[provId].label + ' · ' + modelShort(out.model) + ' رد: ' + String(out.text).slice(0, 20));
   } catch (e) {
     toast('فشل الاختبار — التفاصيل في الرسالة');
     showError(e.message || 'المفتاح مش شغال', e && e.allBusy ? 'المزوّد مشغول دلوقتي' : 'الخطأ الحقيقي');
   } finally {
     state.settings.keys[provId] = backup;
+  }
+}
+
+async function checkCredits(provId) {
+  toast('بجيب رصيد ' + PROVIDERS[provId].label + '…');
+  try {
+    const bal = await fetchCredits(provId);
+    toast('الباقي: ' + fmtMoney(bal.left));
+    render();
+  } catch (e) {
+    showError(e.message || 'مش قادر أجيب الرصيد', 'الرصيد');
   }
 }
 
@@ -1405,6 +1577,7 @@ document.addEventListener('click', e => {
   if (act === 'save-provider-key') { saveProviderKey(id); return; }
   if (act === 'test-provider-key') { testProviderKey(id); return; }
   if (act === 'fetch-models') { fetchModelsFor(id); return; }
+  if (act === 'check-credits') { checkCredits(id); return; }
   if (act === 'keyhelp') {
     const pk = id && PROVIDERS[id] ? PROVIDERS[id] : PROVIDERS.gemini;
     sheet('<h3>مفتاح ' + esc(pk.label) + '</h3><p>' + esc(pk.keySteps) + '</p>' +
