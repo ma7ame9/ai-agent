@@ -202,7 +202,7 @@ window.AIAGENT_PWA = true;
 /* ================= AI Agent — core ================= */
 const LS_KEY = 'aiagent.v3';
 const LS_OLD = 'aiagent.v2';
-const APP_VERSION = '4.2.0';
+const APP_VERSION = '4.3.0';
 
 /* ---- providers (free-capable ones first) ---- */
 const PROVIDERS = {
@@ -300,7 +300,7 @@ const PROVIDERS = {
 
 const DEFAULT_STATE = {
   version: 5,
-  settings: { keys: { gemini: '', openai: '', anthropic: '', groq: '', openrouter: '' }, model: 'gemini-3.8-flash', temperature: 0.8, maxTokens: 4096, balance: {} },
+  settings: { keys: { gemini: '', openai: '', anthropic: '', groq: '', openrouter: '' }, model: 'gemini-3.8-flash', temperature: 0.8, maxTokens: 4096, balance: {}, freeSubstitute: true },
   tools: [],    // { id, name, provider, model, instructions, createdAt }
   groups: []    // { id, name, toolIds:[], names:{toolId:name}, summaryToolId, messages:[] }
 };
@@ -319,7 +319,8 @@ function normSettings(s) {
     model: s.model || DEFAULT_STATE.settings.model,
     temperature: (typeof s.temperature === 'number' ? s.temperature : 0.8),
     maxTokens: clampTokens(s.maxTokens),
-    balance: s.balance || {}
+    balance: s.balance || {},
+    freeSubstitute: (s.freeSubstitute === false ? false : true)
   };
 }
 function keyOf(id) { return ((state.settings.keys || {})[id] || '').trim(); }
@@ -496,6 +497,16 @@ function isFreeModel(provId, id) {
   return !!(m && m.free) || /:free$/.test(String(id)) || id === 'openrouter/free';
 }
 function fmtMoney(v) { const x = Number(v) || 0; return '$' + (Math.round(x * 100) / 100); }
+
+/* When a provider refuses for lack of credit and has no free model of its own,
+   we borrow a free model from another provider the user already has a key for. */
+const FREE_SUB_ORDER = ['gemini', 'groq', 'openrouter'];
+function freeModelIdsOf(provId) {
+  return ((PROVIDERS[provId] || {}).models || []).filter(m => m.free).map(m => m.id);
+}
+function freeSubstitutesFor(provId) {
+  return FREE_SUB_ORDER.filter(k => k !== provId && PROVIDERS[k] && hasKey(k) && freeModelIdsOf(k).length > 0);
+}
 
 const FREE_CACHE = {};
 /* Zero-cost model ids straight from the provider's own catalogue (never a guessed list). */
@@ -750,7 +761,8 @@ async function callModel(tool, modelId, system, messages, temperature, maxTokens
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const text = await tryOnce(provId, id, key, system, messages, temperature, budget);
-        return { text: text, model: id, maxTokens: budget, tried: tried.slice(), free: isFreeModel(provId, id), fallback: id === modelId ? null : (creditBlocked ? 'credit' : 'busy') };
+        return { text: text, model: id, provider: provId, maxTokens: budget, tried: tried.slice(),
+                 free: isFreeModel(provId, id), fallback: id === modelId ? null : (creditBlocked ? 'credit' : 'busy') };
       } catch (e) {
         lastErr = e;
         if (e.credit) {
@@ -763,7 +775,7 @@ async function callModel(tool, modelId, system, messages, temperature, maxTokens
             continue;
           }
           creditBlocked = true;
-          break;                                  // no credit: stop trying paid models
+          break;                                  // no credit: stop trying this provider's paid models
         }
         if (!isOverload(e)) throw e;              // key / permission / bad request: switching model will not help
         tried.push({ model: id, status: e.status || 0 });
@@ -773,18 +785,39 @@ async function callModel(tool, modelId, system, messages, temperature, maxTokens
     if (creditBlocked) break;
   }
 
-  // FIRST fallback when the balance is short: the same provider's zero-cost models.
+  // Fallback 1: this provider's own zero-cost models.
   if (creditBlocked && p.freeFallback) {
     let free = [];
     try { free = await freeModelIds(provId); } catch (e) { free = p.freeFallback || []; }
     for (let i = 0; i < free.length && i < 3; i++) {
       try {
         const text = await tryOnce(provId, free[i], key, system, messages, temperature, budget);
-        return { text: text, model: free[i], maxTokens: budget, tried: tried.slice(), free: true, fallback: free[i] === modelId ? null : 'credit' };
+        return { text: text, model: free[i], provider: provId, maxTokens: budget, tried: tried.slice(),
+                 free: true, fallback: free[i] === modelId ? null : 'credit' };
       } catch (e) {
         lastErr = e;
         tried.push({ model: free[i], status: e.status || 0 });
         if (!isOverload(e) && !e.credit) throw e;
+      }
+    }
+  }
+
+  // Fallback 2: a free model from another provider the user already has a key for.
+  if (creditBlocked && state.settings.freeSubstitute !== false) {
+    const subs = freeSubstitutesFor(provId);
+    for (let s = 0; s < subs.length; s++) {
+      const sp = subs[s];
+      const ids = freeModelIdsOf(sp).slice(0, 2);
+      for (let i = 0; i < ids.length; i++) {
+        try {
+          const text = await tryOnce(sp, ids[i], keyOf(sp), system, messages, temperature, budget);
+          return { text: text, model: ids[i], provider: sp, maxTokens: budget, tried: tried.slice(),
+                   free: true, fallback: 'credit', substituted: true };
+        } catch (e) {
+          lastErr = e;
+          tried.push({ model: ids[i], status: e.status || 0 });
+          if (!isOverload(e) && !e.credit) throw e;
+        }
       }
     }
   }
@@ -796,9 +829,18 @@ async function callModel(tool, modelId, system, messages, temperature, maxTokens
   const lastMsg = (lastErr && (lastErr.providerMessage || lastErr.message)) || 'من غير رسالة';
   let text;
   if (creditBlocked) {
-    text = p.freeFallback
-      ? 'رصيدك عند ' + p.label + ' مش كفاية للموديلات المدفوعة (جرّبت: ' + names + ')، والموديلات المجانية مش بترد دلوقتي.\n\nقدامك حاجتين: تشحن الرصيد من ' + p.keyUrl + '، أو تختار موديل مجاني من إعدادات الأداة.'
-      : 'رصيدك عند ' + p.label + ' مش كفاية. اشحن الرصيد من ' + p.keyUrl + '، أو استخدم مزوّد فيه موديلات مجانية زي Gemini أو OpenRouter أو Groq.';
+    const others = FREE_SUB_ORDER.filter(k => k !== provId && PROVIDERS[k]);
+    const withKey = others.filter(k => hasKey(k));
+    const withoutKey = others.filter(k => !hasKey(k));
+    if (state.settings.freeSubstitute === false) {
+      text = 'رصيدك عند ' + p.label + ' مش كفاية. البديل المجاني التلقائي مقفول من الإعدادات — تقدر تشغّله من الإعدادات، أو تشحن الرصيد من ' + p.keyUrl + '.';
+    } else if (withKey.length) {
+      text = 'رصيدك عند ' + p.label + ' مش كفاية، وجرّبت البديل المجاني من ' + withKey.map(k => PROVIDERS[k].label).join(' و') + ' ومردّش دلوقتي. جرّب تاني بعد شوية أو اشحن الرصيد من ' + p.keyUrl + '.';
+    } else {
+      text = 'رصيدك عند ' + p.label + ' مش كفاية، ومفيش مزوّد تاني عندك مفتاحه.';
+      if (withoutKey.length) text += ' ضيف مفتاح ' + withoutKey.map(k => PROVIDERS[k].label).join(' أو ') + ' — كلهم فيهم موديلات مجانية.';
+      text += ' أو اشحن الرصيد من ' + p.keyUrl + '.';
+    }
   } else {
     text = 'كل موديلات ' + p.label + ' كانت مشغولة دلوقتي (جرّبت: ' + names + '). ده ازدحام عند ' + p.label + '، مش مشكلة في مفتاحك. جرّب بعد دقيقة أو غيّر موديل الأداة.';
   }
@@ -1083,13 +1125,16 @@ function msgHtml(g, m) {
   const isSum = m.role === 'summary';
   const t = m.toolId ? toolById(m.toolId) : null;
   const used = m.usedModel || (t ? modelOf(t) : '');
-  const real = t ? providerOf(t).label + ' ' + modelShort(used) : '';
+  const usedProv = (m.usedProvider && PROVIDERS[m.usedProvider]) ? PROVIDERS[m.usedProvider] : (t ? providerOf(t) : null);
+  const real = usedProv ? usedProv.label + ' ' + modelShort(used) : '';
   const switched = !!(t && m.usedModel && m.usedModel !== modelOf(t));
   return '<div class="msg ai' + (m.error ? ' err' : '') + (isSum ? ' sum' : '') + '">' +
     '<span class="who">' + (isSum ? 'خلاصة · ' : '') + esc(m.name || '') +
     (real ? ' <span class="who-tool" dir="ltr">' + esc(real) + '</span>' : '') +
-    (switched ? ' <span class="who-tool">· ' + (m.fallback === 'credit' ? 'رصيد المدفوع مش كفاية' : 'الموديل الأساسي كان مشغول') + '</span>' : '') +
-    (m.free ? ' <span class="who-tool">· مجاني</span>' : '') + '</span>' +
+    (m.substituted && t
+      ? ' <span class="who-tool">· بديل مجاني لأن رصيد ' + esc(providerOf(t).label) + ' خلص</span>'
+      : (switched ? ' <span class="who-tool">· ' + (m.fallback === 'credit' ? 'رصيد المدفوع مش كفاية' : 'الموديل الأساسي كان مشغول') + '</span>' : '') +
+        (m.free ? ' <span class="who-tool">· مجاني</span>' : '')) + '</span>' +
     esc(m.text) + '</div>';
 }
 
@@ -1176,6 +1221,13 @@ function settingsView() {
     h += '</div>';
   });
   h += '<div class="note" style="margin-bottom:14px">المفاتيح بتتخزن على جهازك بس، ومش بتتبعت لأي حاجة غير المزوّد نفسه. لو الاختبار فشل، البرنامج هيوريك رقم الخطأ ورسالة المزوّد زي ما هي.</div>';
+
+  h += '<div class="sec-t">البديل المجاني</div>';
+  h += '<div class="card"><div style="display:flex;align-items:center;gap:10px">' +
+    '<div style="flex:1;font-size:13.5px;line-height:1.6">لو رصيد مزوّد خلص، البرنامج يستخدم موديل مجاني من مزوّد تاني انت عندك مفتاحه — بالترتيب: Gemini ثم Groq ثم OpenRouter. لو مقفول، هيوقف ويقولك السبب.</div>' +
+    '<button class="btn ' + (state.settings.freeSubstitute === false ? '' : 'pri') + '" data-act="toggle-free-sub">' +
+    (state.settings.freeSubstitute === false ? 'مقفول' : 'مفعّل ✓') + '</button>' +
+    '</div></div>';
 
   h += '<div class="sec-t">الموديل الافتراضي</div>';
   h += '<div class="card"><div class="hint" style="margin:0">كل أداة بتختار الموديل بتاعها لوحدها من تاب «الأدوات». لو مفيش اختيار، بتستخدم أول موديل من مزوّدها.</div></div>';
@@ -1354,7 +1406,7 @@ async function doSend() {
     render();
     try {
       const out = await callModel(m, modelOf(m), m.instructions, contentsFor(g, m), state.settings.temperature, toolMax(m));
-      g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: out.text, usedModel: out.model, free: out.free, fallback: out.fallback, ts: Date.now() });
+      g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: out.text, usedModel: out.model, usedProvider: out.provider, free: out.free, fallback: out.fallback, substituted: out.substituted, ts: Date.now() });
     } catch (e) {
       g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: '⚠️ ' + (e.message || 'حصل خطأ'), ts: Date.now(), error: true });
     }
@@ -1369,7 +1421,7 @@ async function doSend() {
     try {
       const sys = (sum.instructions ? sum.instructions + '\n\n' : '') + SUMMARY_SYSTEM;
       const out2 = await callModel(sum, modelOf(sum), sys, contentsForSummary(g, sum.id), state.settings.temperature, toolMax(sum));
-      g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: out2.text, usedModel: out2.model, free: out2.free, fallback: out2.fallback, ts: Date.now() });
+      g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: out2.text, usedModel: out2.model, usedProvider: out2.provider, free: out2.free, fallback: out2.fallback, substituted: out2.substituted, ts: Date.now() });
     } catch (e) {
       g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: '⚠️ ' + (e.message || 'حصل خطأ'), ts: Date.now(), error: true });
     }
@@ -1383,6 +1435,13 @@ async function doSend() {
 }
 
 /* ---------- settings ---------- */
+function toggleFreeSub() {
+  state.settings.freeSubstitute = state.settings.freeSubstitute === false;
+  save();
+  toast(state.settings.freeSubstitute ? 'البديل المجاني اتفعّل' : 'البديل المجاني اتقفل');
+  render();
+}
+
 function saveProviderKey(provId) {
   const v = (val('f-key-' + provId) || '').trim();
   state.settings.keys = state.settings.keys || {};
@@ -1578,6 +1637,7 @@ document.addEventListener('click', e => {
   if (act === 'test-provider-key') { testProviderKey(id); return; }
   if (act === 'fetch-models') { fetchModelsFor(id); return; }
   if (act === 'check-credits') { checkCredits(id); return; }
+  if (act === 'toggle-free-sub') { toggleFreeSub(); return; }
   if (act === 'keyhelp') {
     const pk = id && PROVIDERS[id] ? PROVIDERS[id] : PROVIDERS.gemini;
     sheet('<h3>مفتاح ' + esc(pk.label) + '</h3><p>' + esc(pk.keySteps) + '</p>' +
