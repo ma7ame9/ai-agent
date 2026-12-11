@@ -1,13 +1,12 @@
 /* AI Agent — service worker (app shell offline) */
-const CACHE = 'aiagent-v4-7-0';
+const CACHE = 'aiagent-v4-8-0';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
-  './icon-maskable-512.png',
-  './planner/'
+  './icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (e) => {
@@ -17,7 +16,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k.indexOf('aiagent-') === 0).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -27,6 +26,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.indexOf('/planner/') === 0) return;   /* the planner has its own worker */
 
   if (req.mode === 'navigate') {
     e.respondWith(
