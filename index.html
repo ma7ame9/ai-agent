@@ -750,7 +750,7 @@ async function callModel(tool, modelId, system, messages, temperature, maxTokens
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const text = await tryOnce(provId, id, key, system, messages, temperature, budget);
-        return { text: text, model: id, maxTokens: budget, tried: tried.slice(), free: isFreeModel(provId, id) };
+        return { text: text, model: id, maxTokens: budget, tried: tried.slice(), free: isFreeModel(provId, id), fallback: id === modelId ? null : (creditBlocked ? 'credit' : 'busy') };
       } catch (e) {
         lastErr = e;
         if (e.credit) {
@@ -780,7 +780,7 @@ async function callModel(tool, modelId, system, messages, temperature, maxTokens
     for (let i = 0; i < free.length && i < 3; i++) {
       try {
         const text = await tryOnce(provId, free[i], key, system, messages, temperature, budget);
-        return { text: text, model: free[i], maxTokens: budget, tried: tried.slice(), free: true };
+        return { text: text, model: free[i], maxTokens: budget, tried: tried.slice(), free: true, fallback: free[i] === modelId ? null : 'credit' };
       } catch (e) {
         lastErr = e;
         tried.push({ model: free[i], status: e.status || 0 });
@@ -1088,7 +1088,7 @@ function msgHtml(g, m) {
   return '<div class="msg ai' + (m.error ? ' err' : '') + (isSum ? ' sum' : '') + '">' +
     '<span class="who">' + (isSum ? 'خلاصة · ' : '') + esc(m.name || '') +
     (real ? ' <span class="who-tool" dir="ltr">' + esc(real) + '</span>' : '') +
-    (switched ? ' <span class="who-tool">· الموديل الأساسي كان مشغول</span>' : '') +
+    (switched ? ' <span class="who-tool">· ' + (m.fallback === 'credit' ? 'رصيد المدفوع مش كفاية' : 'الموديل الأساسي كان مشغول') + '</span>' : '') +
     (m.free ? ' <span class="who-tool">· مجاني</span>' : '') + '</span>' +
     esc(m.text) + '</div>';
 }
@@ -1354,7 +1354,7 @@ async function doSend() {
     render();
     try {
       const out = await callModel(m, modelOf(m), m.instructions, contentsFor(g, m), state.settings.temperature, toolMax(m));
-      g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: out.text, usedModel: out.model, free: out.free, ts: Date.now() });
+      g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: out.text, usedModel: out.model, free: out.free, fallback: out.fallback, ts: Date.now() });
     } catch (e) {
       g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: '⚠️ ' + (e.message || 'حصل خطأ'), ts: Date.now(), error: true });
     }
@@ -1369,7 +1369,7 @@ async function doSend() {
     try {
       const sys = (sum.instructions ? sum.instructions + '\n\n' : '') + SUMMARY_SYSTEM;
       const out2 = await callModel(sum, modelOf(sum), sys, contentsForSummary(g, sum.id), state.settings.temperature, toolMax(sum));
-      g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: out2.text, usedModel: out2.model, free: out2.free, ts: Date.now() });
+      g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: out2.text, usedModel: out2.model, free: out2.free, fallback: out2.fallback, ts: Date.now() });
     } catch (e) {
       g.messages.push({ role: 'summary', toolId: sum.id, name: nameIn(g, sum), text: '⚠️ ' + (e.message || 'حصل خطأ'), ts: Date.now(), error: true });
     }
