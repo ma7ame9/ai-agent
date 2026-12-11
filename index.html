@@ -202,7 +202,7 @@ window.AIAGENT_PWA = true;
 /* ================= AI Agent — core ================= */
 const LS_KEY = 'aiagent.v3';
 const LS_OLD = 'aiagent.v2';
-const APP_VERSION = '4.5.0';
+const APP_VERSION = '4.6.0';
 
 /* ---- providers (free-capable ones first) ---- */
 const PROVIDERS = {
@@ -211,13 +211,14 @@ const PROVIDERS = {
     keyHint: 'مفتاح Gemini من Google AI Studio',
     keyUrl: 'https://aistudio.google.com/apikey',
     keySteps: 'افتح aistudio.google.com/apikey ← سجّل دخول بجوجل ← «Create API key» ← انسخ المفتاح',
-    freeLimits: 'مجاني مع مفتاح من استوديو جوجل. اللي مكتوب جنبه «بمفلوس» في القايمة مش داخل في المجاني. الحصة لكل موديل على حدة، وبتشوفها في صفحة الحدود في استوديو جوجل، وبتترجع نص الليل بتوقيت المحيط الهادئ. لو خلصت الحصة بيطلع خطأ رقم 429.',
+    freeLimits: 'مجاني مع مفتاح من استوديو جوجل. اللي مكتوب جنبه «بمفلوس» في القايمة مش داخل في المجاني. الحصة لكل موديل على حدة، وبتشوفها في صفحة الحدود في استوديو جوجل، وبتترجع نص الليل بتوقيت المحيط الهادئ. لو خلصت الحصة بيطلع خطأ رقم 429. الصوت: gemini-3.8-flash-tts مجاني في الطبقة المجانية، ونفس حصة المشروع، وبيترجع نص الليل بتوقيت المحيط الهادئ.',
     models: [
       { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash · مجاني · مستقر (الافتراضي)', free: true },
       { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite · مجاني · أسرع وأرخص', free: true },
       { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen · مجاني · الأحدث (بيبقى مشغول)', free: true },
       { id: 'gemini-4-neon', label: 'Gemini 4 Neon · بمفلوس · الأحدث وأذكى', free: false },
-      { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon · بمفلوس · الأقوى في التفكير', free: false }
+      { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon · بمفلوس · الأقوى في التفكير', free: false },
+      { id: 'gemini-3.8-flash-tts', label: 'Gemini 3.8 Flash TTS · مجاني · صوت عربي', free: true, cap: 'tts' }
     ],
     // اللي بعده بالترتيب: المجاني الأول، وبعده المدفوع.
     chain: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon'],
@@ -255,13 +256,15 @@ const PROVIDERS = {
     keyHint: 'مفتاح Groq (بيبدأ بـ gsk_)',
     keyUrl: 'https://console.groq.com/keys',
     keySteps: 'افتح console.groq.com/keys ← «Create API Key» ← انسخ المفتاح',
-    freeLimits: 'الخطة المجانية فيها 3 موديلات بس (اللي مكتوب جنبها «مجاني» في القايمة): 30 طلب في الدقيقة، و1000 طلب في اليوم، و8 آلاف توكن في الدقيقة، و200 ألف توكن في اليوم لكل موديل. موديلات Llama مش داخلة في المجاني.',
+    freeLimits: 'الخطة المجانية فيها 3 موديلات بس (اللي مكتوب جنبها «مجاني» في القايمة): 30 طلب في الدقيقة، و1000 طلب في اليوم، و8 آلاف توكن في الدقيقة، و200 ألف توكن في اليوم لكل موديل. موديلات Llama مش داخلة في المجاني. الصوت: Orpheus عربي سعودي 10 طلبات في الدقيقة و100 في اليوم، وأقصى 200 حرف في المرة. Whisper Large v3 20 طلب في الدقيقة و2000 في اليوم.',
     models: [
       { id: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B · مجاني · Groq', free: true },
       { id: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B · مجاني · Groq', free: true },
       { id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B · مجاني · Groq', free: true },
       { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B · بمفلوس · Groq', free: false },
-      { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B · بمفلوس · Groq', free: false }
+      { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B · بمفلوس · Groq', free: false },
+      { id: 'canopylabs/orpheus-arabic-saudi', label: 'Orpheus عربي سعودي · مجاني · صوت', free: true, cap: 'tts' },
+      { id: 'whisper-large-v3', label: 'Whisper Large v3 · مجاني · تفريغ صوت', free: true, cap: 'stt' }
     ],
     chain: ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b', 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
     defaultModel: 'openai/gpt-oss-120b'
@@ -309,6 +312,21 @@ const PROVIDERS = {
     ],
     chain: ['deepseek-flash', 'deepseek-v4-pro'],
     defaultModel: 'deepseek-flash'
+  },
+  pollinations: {
+    id: 'pollinations', label: 'Pollinations', kind: 'openai', base: 'https://text.pollinations.ai/v1',
+    noKey: true,
+    keyHint: 'مفيش مفتاح — شغال من غير تسجيل',
+    keyUrl: 'https://pollinations.ai',
+    keySteps: 'مفيش مفتاح ولا تسجيل. الطلبات محدودة لكل IP.',
+    freeLimits: 'مجاني من غير مفتاح ولا تسجيل. النص: رد واحد كل 45 ثانية على الأقل، و100 رد في اليوم (بيترجع نص الليل UTC)، وأقصى 1500 توكن في الرد و16000 حرف في السؤال. الصور: صورة واحدة في المرة وكل 45 ثانية على الأقل، وأقصى 768×768، وفيها لوجو Pollinations صغير في الركن. لو عدّيت الحد بيرجع 402 مع Retry-After. ملاحظة متأكدة النهاردة: الصور بتتحمّل عادي من المتصفح، لكن طلبات النص من جوه صفحة بترجع 403 «Missing Turnstile token»، فالردود النصية منه ممكن متشتغلش — الصور شغالة.',
+    freeFallback: ['openai'],
+    models: [
+      { id: 'openai', label: 'GPT-6 Luna · مجاني · نص (من غير مفتاح)', free: true },
+      { id: 'image', label: 'صورة 768×768 · مجاني · من غير مفتاح', free: true, cap: 'image' }
+    ],
+    chain: ['openai'],
+    defaultModel: 'openai'
   }
 };
 
@@ -338,14 +356,15 @@ function normSettings(s) {
   };
 }
 function keyOf(id) { return ((state.settings.keys || {})[id] || '').trim(); }
-function hasKey(id) { return !!keyOf(id); }
+function hasKey(id) { const p = PROVIDERS[id]; if (p && p.noKey) return true; return !!keyOf(id); }
+function realKeys() { return Object.keys(PROVIDERS).filter(k => !PROVIDERS[k].noKey && hasKey(k)); }
 function anyKey() { return Object.keys(PROVIDERS).some(k => hasKey(k)); }
 function providersWithKey() { return Object.keys(PROVIDERS).filter(k => hasKey(k)); }
 
 /* ---------- storage ---------- */
 function migrate(old) {
   const tools = (old.tools || []).map(t => ({
-    id: t.id, name: t.name, provider: t.provider || 'gemini',
+    id: t.id, name: t.name, type: t.type || 'text', provider: t.provider || 'gemini',
     model: t.model || 'gemini-4-hydrogen', instructions: t.instructions || '',
     createdAt: t.createdAt || Date.now()
   }));
@@ -502,10 +521,27 @@ function clampTokens(v) {
 function toolMax(t) {
   return clampTokens((t && t.maxTokens) || (state.settings && state.settings.maxTokens) || DEFAULT_MAX_TOKENS);
 }
-function defaultModelFor(provId) {
-  const p = PROVIDERS[provId] || PROVIDERS.gemini;
-  const free = (p.models || []).filter(m => m.free);
-  return (free[0] && free[0].id) || p.defaultModel || (p.models[0] && p.models[0].id);
+const TOOL_TYPES = { text: 'نص', image: 'صورة', speak: 'كلام (نص ← صوت)', transcribe: 'تفريغ صوت (صوت ← نص)' };
+function typeOf(t) { return (t && t.type) || 'text'; }
+function capOf(type) { return type === 'speak' ? 'tts' : (type === 'transcribe' ? 'stt' : (type === 'image' ? 'image' : 'text')); }
+function modelsFor(provId, type) {
+  const p = PROVIDERS[provId] || {};
+  return (p.models || []).filter(m => (m.cap || 'text') === capOf(type));
+}
+function providersFor(type) { return Object.keys(PROVIDERS).filter(k => modelsFor(k, type).length > 0 && hasKey(k)); }
+function defaultModelForType(provId, type) {
+  const list = modelsFor(provId, type);
+  const free = list.filter(m => m.free);
+  return (free[0] && free[0].id) || (list[0] && list[0].id) || '';
+}
+function defaultModelFor(provId) { return defaultModelForType(provId, 'text') || (PROVIDERS[provId] || {}).defaultModel || ''; }
+function modelOptionsFor(provId, prov, current, type) {
+  const out = []; const seen = {};
+  const add = m => { if (m && m.id && !seen[m.id]) { seen[m.id] = 1; out.push(m); } };
+  if (capOf(type) === 'text') (MODEL_CACHE[provId] || []).forEach(add);
+  modelsFor(provId, type).forEach(add);
+  if (current) add({ id: current, label: current });
+  return out;
 }
 function isFreeModel(provId, id) {
   const p = PROVIDERS[provId];
@@ -516,9 +552,9 @@ function fmtMoney(v, cur) { const x = Number(v) || 0; return (cur === 'CNY' ? '\
 
 /* When a provider refuses for lack of credit and has no free model of its own,
    we borrow a free model from another provider the user already has a key for. */
-const FREE_SUB_ORDER = ['gemini', 'groq', 'openrouter'];
+const FREE_SUB_ORDER = ['gemini', 'groq', 'openrouter', 'pollinations'];
 function freeModelIdsOf(provId) {
-  return ((PROVIDERS[provId] || {}).models || []).filter(m => m.free).map(m => m.id);
+  return ((PROVIDERS[provId] || {}).models || []).filter(m => m.free && (m.cap || 'text') === 'text').map(m => m.id);
 }
 function freeSubstitutesFor(provId) {
   return FREE_SUB_ORDER.filter(k => k !== provId && PROVIDERS[k] && hasKey(k) && freeModelIdsOf(k).length > 0);
@@ -618,6 +654,7 @@ function apiError(status, message, reason, provId) {
   else if (status === 400 && /FAILED_PRECONDITION|not available in your country|billing|verif/i.test(all)) hint = 'المفتاح مش متاح في بلدك أو المشروع محتاج تفعيل/دفع.';
   else if (status === 401) hint = 'المفتاح غلط أو اتلغى.';
   else if (status === 402) hint = 'رصيدك عند ' + label + ' مش كفاية. يا تشحن الرصيد، يا تختار موديل مجاني.';
+  else if (status === 403 && /turnstile/i.test(all)) hint = 'Pollinations بقى بيطلب تحقق بشري (Turnstile) لطلبات المتصفح، فمش بيرد على البرنامج. الصور شغالة من غير مفتاح؛ للردود النصية استخدم مفتاح Gemini أو Groq (مجانيين).';
   else if (status === 403) hint = 'المفتاح مش مسموح له بالطلب ده، أو المشروع موقوف.';
   else if (status === 404) hint = 'الموديل ده مش موجود للمفتاح ده. اختار موديل تاني.';
   else if (status === 429) hint = 'عدّيت حد الاستخدام. استنى شوية وجرّب.';
@@ -651,6 +688,7 @@ async function httpJson(url, opts, provId) {
     err.providerMessage = parsed.message;
     err.reason = parsed.reason;
     err.retryable = (res.status >= 500 || res.status === 429);
+    try { const ra = res.headers && res.headers.get ? res.headers.get('retry-after') : null; if (ra) err.retryAfter = Number(ra) || 0; } catch (e) {}
     // 402 = not enough credit. OpenRouter says how many tokens the balance covers; use that number.
     const lowCredit = (res.status === 402) ||
       /insufficient_quota|more credits|can only afford|out of credit|credit balance/i.test(parsed.message + ' ' + parsed.reason);
@@ -727,15 +765,25 @@ async function callOpenAICompatible(provId, model, key, system, messages, temper
   // whole reply budget, so thinking is switched off and the budget goes to the answer.
   const body = { model: model, messages: msgs };
   if (provId === 'deepseek') { body.max_tokens = clampTokens(maxTokens); body.thinking = { type: 'disabled' }; }
+  else if (provId === 'pollinations') { body.max_tokens = Math.min(1500, clampTokens(maxTokens)); }
   else body.max_completion_tokens = clampTokens(maxTokens);
-  if (Number(temperature) >= 0) body.temperature = Math.min(2, Number(temperature));
-  const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
+  if (Number(temperature) >= 0 && provId !== 'pollinations') body.temperature = Math.min(2, Number(temperature));
+  const headers = { 'Content-Type': 'application/json' };
+  if (!p.noKey) headers['Authorization'] = 'Bearer ' + key;
   if (provId === 'openrouter') {
     headers['HTTP-Referer'] = location.origin;
     headers['X-Title'] = 'AI Agent';
   }
-  const data = await httpJson(p.base + '/chat/completions',
-    { method: 'POST', headers: headers, body: JSON.stringify(body) }, provId);
+  const opts = { method: 'POST', headers: headers, body: JSON.stringify(body) };
+  let data;
+  if (provId === 'pollinations') {
+    pollGuard('text');
+    try { data = await httpJson(p.base + '/chat/completions', opts, provId); }
+    catch (e) { pollDone('text', e.retryAfter); throw e; }
+    pollDone('text');
+  } else {
+    data = await httpJson(p.base + '/chat/completions', opts, provId);
+  }
   const ch = (data.choices || [])[0] || null;
   const text = (ch && ch.message && typeof ch.message.content === 'string') ? ch.message.content.trim() : '';
   if (!text) {
@@ -780,7 +828,7 @@ async function callModel(tool, modelId, system, messages, temperature, maxTokens
   const provId = (tool && tool.provider) || 'gemini';
   const p = PROVIDERS[provId] || PROVIDERS.gemini;
   const key = keyOf(provId);
-  if (!key) throw new Error('مفيش مفتاح لـ' + p.label + '. حطه من الإعدادات.');
+  if (!key && !p.noKey) throw new Error('مفيش مفتاح لـ' + p.label + '. حطه من الإعدادات.');
 
   const chain = [];
   const add = id => { if (id && chain.indexOf(id) < 0) chain.push(id); };
@@ -834,7 +882,7 @@ async function callModel(tool, modelId, system, messages, temperature, maxTokens
       } catch (e) {
         lastErr = e;
         tried.push({ model: free[i], status: e.status || 0 });
-        if (!isOverload(e) && !e.credit) throw e;
+        if (!isOverload(e) && !e.credit && !e.pollWait) throw e;
       }
     }
   }
@@ -853,7 +901,7 @@ async function callModel(tool, modelId, system, messages, temperature, maxTokens
         } catch (e) {
           lastErr = e;
           tried.push({ model: ids[i], status: e.status || 0 });
-          if (!isOverload(e) && !e.credit) throw e;
+          if (!isOverload(e) && !e.credit && !e.pollWait) throw e;
         }
       }
     }
@@ -886,6 +934,158 @@ async function callModel(tool, modelId, system, messages, temperature, maxTokens
   err.allBusy = !creditBlocked;
   err.noCredit = creditBlocked;
   throw err;
+}
+
+/* ---- Pollinations free tier: one request at a time, at least 45s apart per IP ---- */
+const POLL_MIN_GAP_MS = 45000;
+const POLL_BUSY = { text: false, image: false };
+function pollGates() { try { return JSON.parse(localStorage.getItem('aiagent.gates') || '{}') || {}; } catch (e) { return {}; } }
+function pollNext(kind) { return Number(pollGates()[kind] || 0); }
+function pollWaitMs(kind) { const left = pollNext(kind) - Date.now(); return left > 0 ? left : 0; }
+function pollArm(kind, ms) { const g = pollGates(); g[kind] = Date.now() + (ms || POLL_MIN_GAP_MS); try { localStorage.setItem('aiagent.gates', JSON.stringify(g)); } catch (e) {} }
+function pollSecs(ms) { return Math.max(1, Math.ceil(ms / 1000)); }
+function pollGuard(kind) {
+  if (POLL_BUSY[kind]) {
+    const e = new Error('في طلب شغال دلوقتي على Pollinations. مسموح بطلب واحد في المرة — استنى لما يخلص.');
+    e.pollWait = 1000; throw e;
+  }
+  const w = pollWaitMs(kind);
+  if (w > 0) {
+    const e = new Error('Pollinations بيسمح بطلب واحد كل 45 ثانية، فمش هبعت طلب تاني دلوقتي. استنى ' + pollSecs(w) + ' ثانية كمان.');
+    e.pollWait = w; throw e;
+  }
+  POLL_BUSY[kind] = true;
+}
+function pollDone(kind, retryAfterSec) {
+  POLL_BUSY[kind] = false;
+  const ra = Number(retryAfterSec || 0);
+  pollArm(kind, ra > 0 ? Math.max(POLL_MIN_GAP_MS, ra * 1000) : POLL_MIN_GAP_MS);
+}
+
+/* ---- images from Pollinations (no key) ---- */
+const IMAGE_SIZES = { square: [768, 768], wide: [768, 512], tall: [512, 768] };
+function imageSizeOf(t) { return IMAGE_SIZES[(t && t.aspect) || 'square'] || IMAGE_SIZES.square; }
+function pollImageUrl(prompt, seed, aspect) {
+  const sz = IMAGE_SIZES[aspect] || IMAGE_SIZES.square;
+  return 'https://image.pollinations.ai/prompt/' + encodeURIComponent(String(prompt || '').slice(0, 900)) +
+    '?width=' + sz[0] + '&height=' + sz[1] + '&seed=' + seed;
+}
+/* Pollinations answers a plain image load but refuses a scripted fetch with
+   403 "Missing Turnstile token", so the picture is fetched by the <img> tag itself. */
+function loadImageEl(url, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    let done = false;
+    const t = setTimeout(() => { if (done) return; done = true; img.src = ''; reject(new Error('الصورة خدت أكتر من دقيقة ومجتش. جرّب تاني.')); }, timeoutMs || 90000);
+    img.onload = () => { if (done) return; done = true; clearTimeout(t); resolve({ w: img.naturalWidth, h: img.naturalHeight }); };
+    img.onerror = () => { if (done) return; done = true; clearTimeout(t); reject(new Error('Pollinations مرجّعش صورة. يا إما عدّيت الحد المجاني (صورة واحدة كل 45 ثانية)، يا إما الطلب اترفض عندهم. استنى 45 ثانية وجرّب تاني.')); };
+    img.src = url;
+  });
+}
+async function makeImage(tool, prompt) {
+  const text = String(prompt || '').trim();
+  if (!text) throw new Error('اكتب وصف الصورة الأول.');
+  const seed = Math.floor(Math.random() * 1000000);
+  const url = pollImageUrl(text, seed, tool && tool.aspect);
+  pollGuard('image');
+  let size = null;
+  try { size = await loadImageEl(url); }
+  finally { pollDone('image'); }
+  return { url: url, w: size.w, h: size.h, seed: seed };
+}
+/* The browser refuses a scripted fetch of a Pollinations image, so saving and
+   sharing go through the picture's own URL instead of a downloaded copy. */
+function openImage(url) {
+  const w = window.open(url, '_blank');
+  if (!w) showError('المتصفح منع فتح تاب جديد. لينك الصورة:\n' + url, 'الصورة');
+  else toast('اتفتحت في تاب جديد — من هناك تقدر تحفظها');
+}
+async function shareImage(url) {
+  try {
+    if (navigator.share) { await navigator.share({ url: url, text: 'صورة من AI Agent' }); return; }
+  } catch (e) { /* he cancelled or sharing failed: fall back to the link */ }
+  try { await navigator.clipboard.writeText(url); toast('اللينك اتنسخ — الصقه في أي مكان'); }
+  catch (e) { showError('المشاركة مش متاحة من المتصفح ده. لينك الصورة:\n' + url, 'مشاركة الصورة'); }
+}
+
+/* ---- voice: text -> speech (Groq Orpheus / Gemini TTS) ---- */
+function b64ToBlob(b64, mime) {
+  const bin = atob(String(b64));
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime || 'audio/wav' });
+}
+function findAudioB64(data) {
+  const steps = (data && data.steps) || [];
+  for (let i = 0; i < steps.length; i++) {
+    const c = (steps[i] && steps[i].content) || [];
+    for (let j = 0; j < c.length; j++) { const b = c[j] || {}; if (b.type === 'audio' && b.data) return b.data; }
+  }
+  const out = data && data.output_audio;
+  return (out && out.data) ? out.data : '';
+}
+async function speakText(tool, text) {
+  const provId = (tool && tool.provider) || 'groq';
+  const model = (tool && tool.model) || defaultModelForType(provId, 'speak');
+  const key = keyOf(provId);
+  if (!hasKey(provId)) throw new Error('الصوت محتاج مفتاح ' + PROVIDERS[provId].label + ' — حطه من الإعدادات.');
+  const body = String(text || '').trim();
+  if (!body) throw new Error('اكتب الكلام اللي عايز تسمعه الأول.');
+  if (provId === 'groq') {
+    if (body.length > 200) throw new Error('Orpheus بياخد 200 حرف في المرة بالكتير (اللي كتبته ' + body.length + '). قصّر الكلام أو قسّمه.');
+    const res = await fetch('https://api.groq.com/openai/v1/audio/speech', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({ model: model, input: body, voice: (tool && tool.voice) || 'fahad', response_format: 'wav' })
+    });
+    if (!res.ok) {
+      let raw = ''; try { raw = await res.text(); } catch (e) {}
+      let d = null; try { d = JSON.parse(raw); } catch (e) {}
+      const pe = parseErr(d, raw);
+      throw new Error(apiError(res.status, pe.message, pe.reason, provId));
+    }
+    const blob = await res.blob();
+    if (!blob || !blob.size) throw new Error('Groq رجّع ملف صوت فاضي. جرّب تاني.');
+    return { blob: blob, provider: provId, model: model };
+  }
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      model: model,
+      input: [{ type: 'user_input', content: [{ type: 'text', text: body }] }],
+      response_format: { type: 'audio' },
+      generation_config: { speech_config: [{ voice: (tool && tool.voice) || 'Kore' }] }
+    })
+  });
+  const raw = await res.text();
+  let data = null; try { data = raw ? JSON.parse(raw) : null; } catch (e) {}
+  if (!res.ok) { const pe = parseErr(data, raw); throw new Error(apiError(res.status, pe.message, pe.reason, provId)); }
+  const b64 = findAudioB64(data);
+  if (!b64) throw new Error('Gemini رجّع رد من غير صوت. جرّب تاني.');
+  return { blob: b64ToBlob(b64, 'audio/wav'), provider: provId, model: model };
+}
+
+/* ---- voice: audio -> text (Groq Whisper) ---- */
+async function transcribeAudio(tool, file) {
+  const key = keyOf('groq');
+  if (!key) throw new Error('التفريغ بيستخدم Groq Whisper — حط مفتاح Groq من الإعدادات.');
+  if (!file || !file.size) throw new Error('مفيش ملف صوت.');
+  const fd = new FormData();
+  fd.append('file', file, file.name || 'audio.webm');
+  fd.append('model', (tool && tool.model) || 'whisper-large-v3');
+  fd.append('response_format', 'json');
+  const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + key },
+    body: fd
+  });
+  const raw = await res.text();
+  let data = null; try { data = raw ? JSON.parse(raw) : null; } catch (e) {}
+  if (!res.ok) { const pe = parseErr(data, raw); throw new Error(apiError(res.status, pe.message, pe.reason, 'groq')); }
+  const text = String((data && data.text) || '').trim();
+  if (!text) throw new Error('مفيش كلام اتقرأ من التسجيل. جرّب تسجيل أوضح أو أطول.');
+  return { text: text, model: (tool && tool.model) || 'whisper-large-v3' };
 }
 
 /* ---- live model list from the provider ---- */
@@ -992,9 +1192,9 @@ function homeView() {
       '<div style="flex:1;font-size:13.5px;line-height:1.6">خلّيه تطبيق على شاشتك: أيقونة لوحدها ومن غير شريط المتصفح.</div>' +
       '<button class="btn pri" data-act="install" style="padding:9px 12px;font-size:13px">ثبّت</button></div></div>';
   }
-  if (!anyKey()) {
+  if (!realKeys().length) {
     h += '<div class="card" style="border-color:rgba(255,200,87,.35);background:rgba(255,200,87,.06)">' +
-      '<div style="font-size:13.5px;line-height:1.7">محتاج مفتاح واحد على الأقل (Gemini أو OpenAI أو Claude أو Groq أو OpenRouter أو DeepSeek). <b style="color:var(--warn)">من غير مفتاح مفيش ردود.</b></div>' +
+      '<div style="font-size:13.5px;line-height:1.7">من غير أي مفتاح: <b>الصور</b> شغالة من Pollinations (صورة كل 45 ثانية، 768×768). <b>الردود النصية والصوت</b> محتاجة مفتاح — ومفاتيح Gemini وGroq فيها طبقة مجانية. حط مفتاح من الإعدادات.</div>' +
       '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="go" data-view="settings">حط المفتاح</button>' +
       '<button class="btn ghost" data-act="keyhelp">هات مفتاح مجاني</button></div></div>';
   }
@@ -1046,9 +1246,11 @@ function toolsView() {
     state.tools.forEach(t => {
       const p = providerOf(t);
       const gs = groupsOfTool(t.id);
-      h += '<div class="card tool" data-act="edit-tool" data-id="' + t.id + '">' +
-        '<div class="av">✦</div><div class="body"><div class="nm">' + esc(t.name) + '</div>' +
-        '<div class="meta"><span class="chip acc" dir="ltr">' + esc(p.label) + '</span>' +
+      const tt = typeOf(t);
+      h += '<div class="card tool" data-act="' + (tt === 'text' ? 'edit-tool' : 'open-tool') + '" data-id="' + t.id + '">' +
+        '<div class="av">' + (tt === 'image' ? '▣' : (tt === 'text' ? '✦' : '♪')) + '</div><div class="body"><div class="nm">' + esc(t.name) + '</div>' +
+        '<div class="meta">' + (tt !== 'text' ? '<span class="chip acc">' + esc(TOOL_TYPES[tt]) + '</span>' : '') +
+        '<span class="chip acc" dir="ltr">' + esc(p.label) + '</span>' +
         '<span class="chip dim" dir="ltr">' + esc(modelShort(modelOf(t))) + '</span>' +
         '<span class="chip dim">' + (gs.length ? arCount(gs.length, 'مجموعة واحدة', 'مجموعتين', 'مجموعات', 'مجموعة') : 'مش في مجموعة') + '</span></div>' +
         (t.instructions ? '<div class="prev">' + esc(t.instructions.slice(0, 60)) + '</div>' : '') +
@@ -1064,19 +1266,24 @@ function toolsView() {
 function toolEditView() {
   const t = ui.editingId ? toolById(ui.editingId) : null;
   const isNew = !t;
-  const avail = providersWithKey();
-  // ui.draft survives the re-render that a provider change triggers, so nothing typed is lost
+  // ui.draft survives the re-render that a provider or type change triggers, so nothing typed is lost
   // and the model list always belongs to the provider currently on screen.
   const draft = ui.draft || null;
-  let provId = (draft && PROVIDERS[draft.provider]) ? draft.provider : (t ? (t.provider || 'gemini') : (avail[0] || 'gemini'));
-  if (!t && avail.length && avail.indexOf(provId) < 0) provId = avail[0];
-  const prov = PROVIDERS[provId] || PROVIDERS.gemini;
-  const model = draft ? defaultModelFor(provId) : (t ? modelOf(t) : defaultModelFor(provId));
-  const models = modelOptions(provId, prov, model);
+  const type = (draft && draft.type) || (t ? typeOf(t) : 'text');
+  const avail = providersFor(type);
+  let provId = (draft && PROVIDERS[draft.provider]) ? draft.provider : (t ? (t.provider || '') : '');
+  if (avail.length && avail.indexOf(provId) < 0) provId = avail[0];
+  if (!PROVIDERS[provId]) provId = 'pollinations';
+  const prov = PROVIDERS[provId] || PROVIDERS.pollinations;
+  const model = draft ? defaultModelForType(provId, type) : (t ? modelOf(t) : defaultModelForType(provId, type));
+  const models = modelOptionsFor(provId, prov, model, type);
   const nameVal = draft ? draft.name : (t ? t.name : '');
   const instrVal = draft ? draft.instr : (t ? (t.instructions || '') : '');
   const maxtokVal = draft ? draft.maxtok : toolMax(t);
   const customVal = draft ? draft.custom : '';
+  const aspectVal = draft ? (draft.aspect || 'square') : (t ? (t.aspect || 'square') : 'square');
+  const voiceVal = draft ? (draft.voice || '') : (t ? (t.voice || '') : '');
+  const VOICES = { groq: ['fahad', 'abdullah', 'sultan', 'lulwa', 'noura', 'aisha'], gemini: ['Kore', 'Fenrir', 'Leda'] };
   let h = '<header class="hdr"><button class="iconbtn" data-act="back" aria-label="رجوع">→</button>' +
     '<div class="ttl"><h1>' + (isNew ? 'أداة جديدة' : 'تعديل الأداة') + '</h1>' +
     '<div class="sub">' + (isNew ? 'اسم من عندك + الأداة اللي ورا الاسم' : esc(t.name)) + '</div></div></header>' +
@@ -1086,9 +1293,19 @@ function toolEditView() {
     '<input class="inp" id="f-name" value="' + esc(nameVal) + '" placeholder="مثال: اسيستنت ماركتنج" autocomplete="off">' +
     '<div class="hint">ده الاسم الافتراضي. تقدر تغيّره جوّه كل مجموعة لوحدها.</div></div>';
 
-  if (!avail.length && isNew) {
+  h += '<div class="field"><label>نوع الأداة</label><select class="inp" id="f-type">' +
+    Object.keys(TOOL_TYPES).map(k => '<option value="' + k + '"' + (k === type ? ' selected' : '') + '>' + esc(TOOL_TYPES[k]) + '</option>').join('') +
+    '</select><div class="hint">' +
+    (type === 'image' ? 'بتعمل صورة من الوصف — مجاني ومن غير مفتاح.'
+      : type === 'speak' ? 'بتحوّل الكلام المكتوب لصوت تسمعه. محتاجة مفتاح Groq أو Gemini.'
+        : type === 'transcribe' ? 'بتفرّغ تسجيل صوتي لنص. بتستخدم Groq Whisper — محتاجة مفتاح Groq.'
+          : 'أداة نص عادية: بتاخد رسالة وبترد عليها.') + '</div></div>';
+
+  if (!avail.length) {
     h += '<div class="note" style="border-color:rgba(255,200,87,.35);color:#ffe6b0;margin-bottom:14px">' +
-      'قبل ما تعمل أداة، حط مفتاح مزوّد واحد على الأقل في الإعدادات. الأداة بتشتغل بمفتاحك انت.</div>' +
+      (type === 'speak' ? 'الصوت محتاج مفتاح Groq (Orpheus عربي) أو مفتاح Gemini (Gemini TTS) — حطه من الإعدادات.'
+        : type === 'transcribe' ? 'التفريغ بيستخدم Groq Whisper — حط مفتاح Groq من الإعدادات.'
+          : 'حط مفتاح مزوّد واحد على الأقل في الإعدادات.') + '</div>' +
       '<button class="btn pri wide" data-act="go" data-view="settings">روح للإعدادات</button>' +
       '<div style="height:24px"></div></div>';
     return h;
@@ -1096,29 +1313,51 @@ function toolEditView() {
 
   h += '<div class="field"><label>المزوّد</label><select class="inp" id="f-prov">' +
     avail.map(k => '<option value="' + k + '"' + (k === provId ? ' selected' : '') + '>' + esc(PROVIDERS[k].label) + '</option>').join('') +
-    '</select><div class="hint">المزوّدين اللي عندهم مفتاح بس بيظهروا هنا. اسم المزوّد والموديل بيبانوا تحت اسمك في الشات.</div></div>';
+    '</select><div class="hint">' + (prov.noKey ? 'المزوّد ده مش محتاج مفتاح ولا تسجيل.' : 'المزوّدين اللي عندهم مفتاح بس بيظهروا هنا.') + ' اسم المزوّد والموديل بيبانوا تحت اسمك في الشات.</div></div>';
 
   h += '<div class="field"><label>الموديل</label><select class="inp" id="f-model">' +
     models.map(m => '<option value="' + esc(m.id) + '"' + (m.id === model ? ' selected' : '') + '>' + esc(m.label) + '</option>').join('') +
     '</select>' +
     '<div class="hint">' + (MODEL_CACHE[provId] ? 'القايمة دي جاية من ' + esc(prov.label) + ' نفسه.' : 'دي القايمة الجاهزة. تقدر تجيب كل موديلات ' + esc(prov.label) + ' من زرار تحت.') + ' الموديلات المجانية الأول — اللي جنبه «بمفلوس» بيحتاج رصيد.' + '</div>' +
-    '<div style="height:8px"></div><button class="btn wide ghost" data-act="fetch-models" data-id="' + provId + '">جيب كل موديلات ' + esc(prov.label) + '</button></div>';
+    (type === 'text' && !prov.noKey ? '<div style="height:8px"></div><button class="btn wide ghost" data-act="fetch-models" data-id="' + provId + '">جيب كل موديلات ' + esc(prov.label) + '</button>' : '') + '</div>';
 
   if (provId === 'openai') {
     h += '<div class="note" style="border-color:rgba(255,107,107,.35);color:#ffb3b3;margin-bottom:14px">OpenAI مش بيسمح للمتصفح يكلّم الـAPI بتاعه مباشرة، فالطلب بيتمنع من كروم. لو عايز موديلات GPT جوّه البرنامج، استخدم <b>OpenRouter</b> — مفتاح واحد بيفتح GPT وClaude وGemini وغيرهم.</div>';
   }
 
-  h += '<div class="field"><label>أو اكتب اسم الموديل بنفسك (اختياري)</label>' +
-    '<input class="inp" id="f-model-custom" dir="ltr" value="' + esc(customVal) + '" placeholder="' + esc(defaultModelFor(provId)) + '" autocomplete="off" spellcheck="false">' +
-    '<div class="hint">لو الموديل مش في القايمة، اكتبه هنا — ده اللي هيتستخدم.</div></div>';
+  if (type === 'text' && !prov.noKey) {
+    h += '<div class="field"><label>أو اكتب اسم الموديل بنفسك (اختياري)</label>' +
+      '<input class="inp" id="f-model-custom" dir="ltr" value="' + esc(customVal) + '" placeholder="' + esc(defaultModelForType(provId, type)) + '" autocomplete="off" spellcheck="false">' +
+      '<div class="hint">لو الموديل مش في القايمة، اكتبه هنا — ده اللي هيتستخدم.</div></div>';
+  }
 
-  h += '<div class="field"><label>أقصى طول للرد (توكنز)</label>' +
-    '<input class="inp" id="f-maxtok" type="number" inputmode="numeric" min="256" max="16384" step="256" value="' + esc(String(maxtokVal)) + '" dir="ltr">' +
-    '<div class="hint">٤٠٩٦ مناسب لمعظم الردود. كل ما تزوّده الرد يقدر يبقى أطول. OpenRouter بيحسب التكلفة على الرقم ده قبل ما يرد، فلو رصيدك قليل اختار رقم أصغر أو موديل مجاني.</div></div>';
+  if (type === 'text') {
+    h += '<div class="field"><label>أقصى طول للرد (توكنز)</label>' +
+      '<input class="inp" id="f-maxtok" type="number" inputmode="numeric" min="256" max="16384" step="256" value="' + esc(String(maxtokVal)) + '" dir="ltr">' +
+      '<div class="hint">٤٠٩٦ مناسب لمعظم الردود. كل ما تزوّده الرد يقدر يبقى أطول. OpenRouter بيحسب التكلفة على الرقم ده قبل ما يرد، فلو رصيدك قليل اختار رقم أصغر أو موديل مجاني.' +
+      (provId === 'pollinations' ? ' Pollinations بيسقّف الرد على 1500 توكن.' : '') + '</div></div>';
+  }
 
-  h += '<div class="field"><label>تعليمات ثابتة (اختياري)</label>' +
-    '<textarea class="inp" id="f-instr" placeholder="مثال: انت مساعد ماركتنج. ردودك قصيرة وعملية، وبلغة مصرية بسيطة.">' + esc(instrVal) + '</textarea>' +
-    '<div class="hint">بتتبعت مع كل رسالة من الأداة دي.</div></div>';
+  if (type === 'image') {
+    h += '<div class="field"><label>شكل الصورة</label><select class="inp" id="f-aspect">' +
+      '<option value="square"' + (aspectVal === 'square' ? ' selected' : '') + '>مربع 768×768</option>' +
+      '<option value="wide"' + (aspectVal === 'wide' ? ' selected' : '') + '>عريض 768×512</option>' +
+      '<option value="tall"' + (aspectVal === 'tall' ? ' selected' : '') + '>طويل 512×768</option>' +
+      '</select><div class="hint">أقصى مقاس عند Pollinations هو 768×768، وفي كل صورة لوجو صغير بتاعهم في الركن.</div></div>';
+  }
+
+  if (type === 'speak') {
+    const vlist = VOICES[provId] || [];
+    h += '<div class="field"><label>الصوت</label><select class="inp" id="f-voice">' +
+      vlist.map(v => '<option value="' + esc(v) + '"' + (v === voiceVal || (!voiceVal && v === vlist[0]) ? ' selected' : '') + '>' + esc(v) + '</option>').join('') +
+      '</select><div class="hint">' + (provId === 'groq' ? 'أصوات سعودية من Orpheus. أقصى 200 حرف في المرة.' : 'أصوات Gemini الجاهزة.') + '</div></div>';
+  }
+
+  if (type === 'text' || type === 'image') {
+    h += '<div class="field"><label>' + (type === 'image' ? 'ستايل الصورة (اختياري)' : 'تعليمات ثابتة (اختياري)') + '</label>' +
+      '<textarea class="inp" id="f-instr" placeholder="' + (type === 'image' ? 'مثال: ألوان دافية، خلفية بسيطة، ستايل فلات.' : 'مثال: انت مساعد ماركتنج. ردودك قصيرة وعملية، وبلغة مصرية بسيطة.') + '">' + esc(instrVal) + '</textarea>' +
+      '<div class="hint">' + (type === 'image' ? 'بيتضاف لوصف الصورة كل مرة.' : 'بتتبعت مع كل رسالة من الأداة دي.') + '</div></div>';
+  }
 
   if (!isNew) {
     const gs = groupsOfTool(t.id);
@@ -1171,8 +1410,9 @@ function msgHtml(g, m) {
   const t = m.toolId ? toolById(m.toolId) : null;
   const used = m.usedModel || (t ? modelOf(t) : '');
   const usedProv = (m.usedProvider && PROVIDERS[m.usedProvider]) ? PROVIDERS[m.usedProvider] : (t ? providerOf(t) : null);
-  const real = usedProv ? usedProv.label + ' ' + modelShort(used) : '';
-  const switched = !!(t && m.usedModel && m.usedModel !== modelOf(t));
+  const isImg = !!m.imageUrl;
+  const real = usedProv ? (isImg ? usedProv.label + ' صورة' : usedProv.label + ' ' + modelShort(used)) : '';
+  const switched = !isImg && !!(t && m.usedModel && m.usedModel !== modelOf(t));
   return '<div class="msg ai' + (m.error ? ' err' : '') + (isSum ? ' sum' : '') + '">' +
     '<span class="who">' + (isSum ? 'خلاصة · ' : '') + esc(m.name || '') +
     (real ? ' <span class="who-tool" dir="ltr">' + esc(real) + '</span>' : '') +
@@ -1180,7 +1420,171 @@ function msgHtml(g, m) {
       ? ' <span class="who-tool">· بديل مجاني لأن رصيد ' + esc(providerOf(t).label) + ' خلص</span>'
       : (switched ? ' <span class="who-tool">· ' + (m.fallback === 'credit' ? 'رصيد المدفوع مش كفاية' : 'الموديل الأساسي كان مشغول') + '</span>' : '') +
         (m.free ? ' <span class="who-tool">· مجاني</span>' : '')) + '</span>' +
-    esc(m.text) + '</div>';
+    (m.imageUrl
+      ? '<div style="margin-top:8px"><img src="' + esc(m.imageUrl) + '" alt="" style="width:100%;border-radius:12px;display:block" loading="lazy">' +
+        '<div class="hint" style="margin-top:6px">لو الصورة دي فيها رسالة من Pollinations (زي «Free limit reached») يبقى ده حد الاستخدام المجاني مش صورة — استنى 45 ثانية وجرّب تاني.</div>' +
+        '<div class="row" style="margin-top:8px">' +
+        '<button class="btn ghost" data-act="open-image" data-url="' + esc(encodeURIComponent(m.imageUrl)) + '">افتحها كاملة</button>' +
+        '<button class="btn ghost" data-act="share-image" data-url="' + esc(encodeURIComponent(m.imageUrl)) + '">شارك</button></div></div>'
+      : esc(m.text)) + '</div>';
+}
+
+/* ---------------- TOOL SCREEN (image / voice) ---------------- */
+function toolView() {
+  const t = toolById(ui.toolId);
+  if (!t) { ui.view = 'tools'; return toolsView(); }
+  const type = typeOf(t);
+  const prov = providerOf(t);
+  let h = '<header class="hdr"><button class="iconbtn" data-act="back" aria-label="رجوع">→</button>' +
+    '<div class="ttl"><h1>' + esc(t.name) + '</h1><div class="sub">' + esc(TOOL_TYPES[type] || '') +
+    ' · <span dir="ltr">' + esc(prov.label) + (type === 'image' ? '' : ' ' + esc(type === 'text' ? modelShort(modelOf(t)) : voiceLabel(modelOf(t)))) + '</span></div></div>' +
+    '<button class="iconbtn" data-act="edit-tool" data-id="' + t.id + '" aria-label="تعديل">✎</button></header>' +
+    '<div class="scroll">';
+
+  if (type === 'image') {
+    const sz = imageSizeOf(t);
+    h += '<div class="field"><label>وصف الصورة</label>' +
+      '<textarea class="inp" id="t-prompt" placeholder="مثال: قطة بتشرب قهوة في مقهى في الإسكندرية، ستايل رسم مائي">' + '</textarea>' +
+      '<div class="hint">الحجم ' + sz[0] + '×' + sz[1] + '. مجاني من غير مفتاح — صورة واحدة كل 45 ثانية.</div></div>' +
+      '<button class="btn pri wide" data-act="gen-image" data-id="' + t.id + '">اعمل الصورة</button>' +
+      '<div class="hint" id="t-status" style="margin-top:8px;text-align:center"></div>' +
+      '<div id="t-out"></div>';
+  } else if (type === 'speak') {
+    h += '<div class="field"><label>الكلام اللي عايز تسمعه</label>' +
+      '<textarea class="inp" id="t-text" placeholder="مثال: أهلاً بيك، أنا مساعدك الشخصي."></textarea>' +
+      '<div class="hint">' + (t.provider === 'groq' ? 'Orpheus عربي سعودي — أقصى 200 حرف في المرة، 10 طلبات في الدقيقة و100 في اليوم.' : 'Gemini TTS — مجاني في الطبقة المجانية.') + '</div></div>' +
+      '<button class="btn pri wide" data-act="do-speak" data-id="' + t.id + '">اسمع الكلام</button>' +
+      '<div class="hint" id="t-status" style="margin-top:8px;text-align:center"></div>' +
+      '<div id="t-out"></div>';
+  } else if (type === 'transcribe') {
+    h += '<div class="field"><label>تسجيل أو ملف صوت</label>' +
+      '<div class="row"><button class="btn pri" id="t-rec" data-act="rec-audio" data-id="' + t.id + '">سجّل من الميكروفون</button>' +
+      '<button class="btn" data-act="pick-audio">ارفع ملف صوت</button></div>' +
+      '<input type="file" id="f-audio" accept="audio/*" class="hide">' +
+      '<div class="hint">Whisper Large v3 — 20 طلب في الدقيقة و2000 في اليوم. التسجيل بيتبعت لـGroq للتفريغ.</div></div>' +
+      '<div class="hint" id="t-status" style="margin-top:8px;text-align:center"></div>' +
+      '<div id="t-out"></div>';
+  } else {
+    h += '<div class="note">أداة نص — بتستخدم في المجموعات. ارجع للأدوات وافتحها من هناك للتعديل.</div>';
+  }
+  h += '<div style="height:24px"></div></div>';
+  return h;
+}
+
+function voiceLabel(model) {
+  const m = String(model || '');
+  if (m === 'canopylabs/orpheus-arabic-saudi') return 'Orpheus عربي سعودي';
+  if (m === 'canopylabs/orpheus-v1-english') return 'Orpheus English';
+  if (m === 'gemini-3.8-flash-tts') return 'Gemini 3.8 Flash TTS';
+  if (m === 'whisper-large-v3') return 'Whisper Large v3';
+  if (m === 'whisper-large-v3-turbo') return 'Whisper v3 Turbo';
+  return modelShort(m);
+}
+function toolStatus(msg) { const el = document.getElementById('t-status'); if (el) el.innerHTML = msg; }
+
+async function doGenImage(id) {
+  const t = toolById(id);
+  const ta = document.getElementById('t-prompt');
+  if (!t || !ta) return;
+  const prompt = (ta.value || '').trim() + (t.instructions ? ' — ' + t.instructions : '');
+  if (!(ta.value || '').trim()) { toast('اكتب وصف الصورة الأول'); return; }
+  const out = document.getElementById('t-out');
+  const btn = document.querySelector('[data-act="gen-image"]');
+  const w = pollWaitMs('image');
+  if (w > 0) { toolStatus('Pollinations بيسمح بصورة واحدة كل 45 ثانية. استنى ' + pollSecs(w) + ' ثانية كمان.'); return; }
+  if (btn) btn.disabled = true;
+  toolStatus('بجهّز الصورة… ممكن تاخد شوية ثواني.');
+  try {
+    const r = await makeImage(t, prompt);
+    if (out) {
+      out.innerHTML = '<div class="card" style="margin-top:12px;padding:0;overflow:hidden">' +
+        '<img src="' + esc(r.url) + '" alt="" style="width:100%;display:block">' +
+        '<div class="row" style="padding:10px">' +
+        '<button class="btn ghost" data-act="open-image" data-url="' + esc(encodeURIComponent(r.url)) + '">افتحها كاملة</button>' +
+        '<button class="btn ghost" data-act="share-image" data-url="' + esc(encodeURIComponent(r.url)) + '">شارك</button>' +
+        '<button class="btn ghost" data-act="gen-image" data-id="' + esc(t.id) + '">جرّب تاني</button>' +
+        '</div></div>' +
+        '<div class="hint" style="margin-top:8px">' + r.w + '×' + r.h + ' من Pollinations، مجانية وفيها لوجوهم. الطلب الجاي بعد 45 ثانية.<br>لو الصورة اللي ظهرت فيها رسالة من Pollinations (زي «Free limit reached») يبقى ده حد الاستخدام المجاني مش صورة — استنى 45 ثانية ودوس «جرّب تاني».</div>';
+    }
+    toolStatus('خلصت. الطلب الجاي بعد 45 ثانية.');
+  } catch (e) {
+    toolStatus('');
+    showError(e.message || 'مش قادر أعمل الصورة', 'الصورة');
+  } finally { if (btn) btn.disabled = false; }
+}
+
+async function doSpeak(id) {
+  const t = toolById(id);
+  const ta = document.getElementById('t-text');
+  if (!t || !ta) return;
+  const text = (ta.value || '').trim();
+  if (!text) { toast('اكتب الكلام الأول'); return; }
+  const out = document.getElementById('t-out');
+  const btn = document.querySelector('[data-act="do-speak"]');
+  if (btn) btn.disabled = true;
+  toolStatus('بسجّل الصوت…');
+  try {
+    const r = await speakText(t, text);
+    const blobUrl = URL.createObjectURL(r.blob);
+    if (out) {
+      out.innerHTML = '<div class="card" style="margin-top:12px">' +
+        '<audio controls autoplay src="' + blobUrl + '" style="width:100%"></audio>' +
+        '<div class="row" style="margin-top:10px"><a class="btn ghost" href="' + blobUrl + '" download="ai-agent-voice.wav">نزّل الصوت</a>' +
+        '<button class="btn ghost" data-act="copy-text" data-text="' + esc(text.slice(0, 400)) + '">انسخ الكلام</button></div>' +
+        '<div class="hint" style="margin-top:8px">الصوت من <span dir="ltr">' + esc(PROVIDERS[r.provider].label + ' ' + r.model) + '</span></div></div>';
+    }
+    toolStatus('تمام — دوس play لو مشتغلش لوحده.');
+  } catch (e) {
+    toolStatus('');
+    showError(e.message || 'مش قادر أطلع الصوت', 'الصوت');
+  } finally { if (btn) btn.disabled = false; }
+}
+
+async function doTranscribe(id, file) {
+  const t = toolById(id);
+  const out = document.getElementById('t-out');
+  toolStatus('بفرّغ التسجيل…');
+  try {
+    const r = await transcribeAudio(t, file);
+    if (out) {
+      out.innerHTML = '<div class="card" style="margin-top:12px"><div class="nm" style="margin-bottom:8px">النص</div>' +
+        '<div style="white-space:pre-wrap;line-height:1.7;user-select:text">' + esc(r.text) + '</div>' +
+        '<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="copy-text" data-text="' + esc(r.text.slice(0, 400)) + '">انسخ النص</button></div>' +
+        '<div class="hint" style="margin-top:8px"><span dir="ltr">Groq ' + esc(r.model) + '</span></div></div>';
+    }
+    toolStatus('خلصت.');
+  } catch (e) {
+    toolStatus('');
+    showError(e.message || 'مش قادر أفرّغ التسجيل', 'التفريغ');
+  }
+}
+
+let REC = null;
+async function toggleRecord(id) {
+  const btn = document.getElementById('t-rec');
+  if (REC && REC.state === 'recording') { REC.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showError('المتصفح ده مش بيسمح بالتسجيل من هنا. ارفع ملف صوت بدل التسجيل.', 'تسجيل الصوت');
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = [];
+    const mr = new MediaRecorder(stream);
+    REC = mr;
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = async () => {
+      stream.getTracks().forEach(tr => tr.stop());
+      if (btn) btn.textContent = 'سجّل تاني';
+      const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+      await doTranscribe(id, new File([blob], 'record.webm', { type: blob.type || 'audio/webm' }));
+    };
+    mr.start();
+    if (btn) btn.textContent = 'وقّف التسجيل';
+    toolStatus('بسجّل… دوس «وقّف التسجيل» لما تخلص.');
+  } catch (e) {
+    showError('المتصفح منع الميكروفون (' + (e && e.message ? e.message : 'permission') + '). اسمح بالميكروفون من إعدادات الموقع، أو ارفع ملف صوت.', 'الميكروفون');
+  }
 }
 
 /* ---------------- GROUP SETTINGS ---------------- */
@@ -1244,14 +1648,17 @@ function settingsView() {
     h += '<div class="card" style="margin-bottom:10px">';
     h += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap">' +
       '<b style="font-size:15px" dir="ltr">' + esc(p.label) + '</b>' +
-      (kk ? '<span class="chip acc">محفوظ ' + esc(maskKey(kk)) + '</span>' : '<span class="chip dim">من غير مفتاح</span>') +
+      (p.noKey ? '<span class="chip acc">شغال من غير مفتاح ✓</span>'
+        : (kk ? '<span class="chip acc">محفوظ ' + esc(maskKey(kk)) + '</span>' : '<span class="chip dim">من غير مفتاح</span>')) +
       '</div>';
-    h += '<div class="field" style="margin:0 0 9px"><input class="inp" id="f-key-' + k + '" type="password" dir="ltr" value="' + esc(kk) + '" placeholder="' + esc(p.keyHint) + '" autocomplete="off" spellcheck="false"></div>';
-    h += '<div class="row">' +
-      '<button class="btn" data-act="save-provider-key" data-id="' + k + '">حفظ</button>' +
-      '<button class="btn" data-act="test-provider-key" data-id="' + k + '">اختبار</button>' +
-      '<button class="btn ghost" data-act="keyhelp" data-id="' + k + '">هات مفتاح</button>' +
-      '</div>';
+    if (!p.noKey) {
+      h += '<div class="field" style="margin:0 0 9px"><input class="inp" id="f-key-' + k + '" type="password" dir="ltr" value="' + esc(kk) + '" placeholder="' + esc(p.keyHint) + '" autocomplete="off" spellcheck="false"></div>';
+      h += '<div class="row">' +
+        '<button class="btn" data-act="save-provider-key" data-id="' + k + '">حفظ</button>' +
+        '<button class="btn" data-act="test-provider-key" data-id="' + k + '">اختبار</button>' +
+        '<button class="btn ghost" data-act="keyhelp" data-id="' + k + '">هات مفتاح</button>' +
+        '</div>';
+    }
     if (p.freeLimits) h += '<div class="hint" style="margin-top:8px">' + fmtLtr(p.freeLimits) + '</div>';
     if (p.credits) {
       const bal = (state.settings.balance || {})[k];
@@ -1273,7 +1680,7 @@ function settingsView() {
 
   h += '<div class="sec-t">البديل المجاني</div>';
   h += '<div class="card"><div style="display:flex;align-items:center;gap:10px">' +
-    '<div style="flex:1;font-size:13.5px;line-height:1.6">لو رصيد مزوّد خلص، البرنامج يستخدم موديل مجاني من مزوّد تاني انت عندك مفتاحه — بالترتيب: Gemini ثم Groq ثم OpenRouter. لو مقفول، هيوقف ويقولك السبب.</div>' +
+    '<div style="flex:1;font-size:13.5px;line-height:1.6">لو رصيد مزوّد خلص، البرنامج يستخدم موديل مجاني من مزوّد تاني انت عندك مفتاحه — بالترتيب: Gemini ثم Groq ثم OpenRouter ثم Pollinations (من غير مفتاح). لو مقفول، هيوقف ويقولك السبب.</div>' +
     '<button class="btn ' + (state.settings.freeSubstitute === false ? '' : 'pri') + '" data-act="toggle-free-sub">' +
     (state.settings.freeSubstitute === false ? 'مقفول' : 'مفعّل ✓') + '</button>' +
     '</div></div>';
@@ -1307,6 +1714,7 @@ function render() {
   else if (ui.view === 'groupSettings') app.innerHTML = groupSettingsView();
   else if (ui.view === 'tools') app.innerHTML = toolsView();
   else if (ui.view === 'toolEdit') app.innerHTML = toolEditView();
+  else if (ui.view === 'tool') app.innerHTML = toolView();
   else if (ui.view === 'settings') app.innerHTML = settingsView();
   else app.innerHTML = homeView();
   window.scrollTo(0, 0);
@@ -1330,16 +1738,46 @@ function render() {
   const imp = document.getElementById('f-import');
   if (imp) imp.addEventListener('change', onImportFile);
 
+  const typeSel = document.getElementById('f-type');
+  if (typeSel) {
+    typeSel.addEventListener('change', () => {
+      const nt = typeSel.value;
+      const nextProv = providersFor(nt)[0] || 'pollinations';
+      ui.draft = {
+        type: nt, provider: nextProv,
+        name: val('f-name'), instr: val('f-instr'), maxtok: val('f-maxtok'), custom: '',
+        aspect: val('f-aspect') || 'square', voice: val('f-voice') || ''
+      };
+      render();
+    });
+  }
+  const aspectSel = document.getElementById('f-aspect');
+  if (aspectSel) aspectSel.addEventListener('change', () => {
+    ui.draft = {
+      type: 'image', provider: (document.getElementById('f-prov') || {}).value || 'pollinations',
+      name: val('f-name'), instr: val('f-instr'), maxtok: '', custom: '', aspect: aspectSel.value, voice: ''
+    };
+    render();
+  });
+  const audioInp = document.getElementById('f-audio');
+  if (audioInp) audioInp.addEventListener('change', () => {
+    const f = audioInp.files && audioInp.files[0];
+    if (f) doTranscribe(ui.toolId, f);
+  });
+
   const provSel = document.getElementById('f-prov');
   if (provSel) {
     provSel.addEventListener('change', () => {
       // keep what he already typed, then rebuild the screen for the newly chosen provider
       ui.draft = {
+        type: val('f-type') || 'text',
         provider: provSel.value,
         name: val('f-name'),
         instr: val('f-instr'),
         maxtok: val('f-maxtok'),
-        custom: val('f-model-custom')
+        custom: val('f-model-custom'),
+        aspect: val('f-aspect') || 'square',
+        voice: ''
       };
       render();
     });
@@ -1352,26 +1790,31 @@ function back() { history.back(); }
 /* ---------- tools ---------- */
 function saveTool() {
   const name = val('f-name').trim();
-  const provider = val('f-prov') || 'gemini';
-  const prov = PROVIDERS[provider] || PROVIDERS.gemini;
-  const custom = (val('f-model-custom') || '').trim();
-  const known = (prov.models || []).map(m => m.id);
+  const type = val('f-type') || 'text';
+  const provider = val('f-prov') || (providersFor(type)[0] || 'pollinations');
+  const prov = PROVIDERS[provider] || PROVIDERS.pollinations;
+  const custom = type === 'text' ? (val('f-model-custom') || '').trim() : '';
+  const known = modelsFor(provider, type).map(m => m.id);
   let picked = val('f-model');
   // never save a model id that belongs to a different provider (a stale select)
-  if (!custom && known.indexOf(picked) < 0) picked = defaultModelFor(provider);
-  const model = custom || picked || defaultModelFor(provider);
+  if (!custom && known.indexOf(picked) < 0) picked = defaultModelForType(provider, type);
+  const model = custom || picked || defaultModelForType(provider, type);
   const instructions = val('f-instr').trim();
-  const maxtok = clampTokens(val('f-maxtok'));
+  const maxtok = type === 'text' ? clampTokens(val('f-maxtok')) : 0;
+  const aspect = type === 'image' ? (val('f-aspect') || 'square') : '';
+  const voice = type === 'speak' ? (val('f-voice') || (({ groq: 'fahad', gemini: 'Kore' })[provider] || '')) : '';
   if (!name) { toast('اكتب اسم الأداة الأول'); const f = document.getElementById('f-name'); if (f) f.focus(); return; }
   if (!hasKey(provider)) { toast('حط مفتاح ' + PROVIDERS[provider].label + ' الأول من الإعدادات'); return; }
 
   if (ui.editingId) {
     const t = toolById(ui.editingId);
     if (!t) { nav('tools'); return; }
-    t.name = name; t.provider = provider; t.model = model; t.instructions = instructions; t.maxTokens = maxtok;
+    t.name = name; t.type = type; t.provider = provider; t.model = model; t.instructions = instructions;
+    t.maxTokens = maxtok; t.aspect = aspect; t.voice = voice;
     save(); ui.draft = null; toast('اتحفظ التعديل'); nav('tools', { editingId: null });
   } else {
-    const t = { id: uid('t'), name: name, provider: provider, model: model, instructions: instructions, maxTokens: maxtok, createdAt: Date.now() };
+    const t = { id: uid('t'), name: name, type: type, provider: provider, model: model, instructions: instructions,
+                maxTokens: maxtok, aspect: aspect, voice: voice, createdAt: Date.now() };
     state.tools.push(t);
     save(); ui.draft = null; toast('الأداة اتضافت');
     nav('tools', { editingId: null });
@@ -1411,7 +1854,7 @@ function saveGroup() {
 function addMemberSheet() {
   const g = groupById(ui.groupId);
   if (!g) return;
-  const free = state.tools.filter(t => (g.toolIds || []).indexOf(t.id) < 0);
+  const free = state.tools.filter(t => (g.toolIds || []).indexOf(t.id) < 0 && (typeOf(t) === 'text' || typeOf(t) === 'image'));
   let h = '<h3>ضيف أداة للمجموعة</h3>';
   if (!free.length) {
     h += '<p>' + (state.tools.length ? 'كل أدواتك موجودة في المجموعة. اعمل أداة جديدة لو عايز واحدة كمان.' : 'لسه مفيش أدوات عندك. اعمل واحدة الأول.') + '</p>' +
@@ -1474,8 +1917,17 @@ async function doSend() {
     ui.pending = [nameIn(g, m)];
     render();
     try {
-      const out = await callModel(m, modelOf(m), m.instructions, contentsFor(g, m), state.settings.temperature, toolMax(m));
-      g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: out.text, usedModel: out.model, usedProvider: out.provider, free: out.free, fallback: out.fallback, substituted: out.substituted, ts: Date.now() });
+      const mt = typeOf(m);
+      if (mt === 'image') {
+        const img = await makeImage(m, text + (m.instructions ? ' — ' + m.instructions : ''));
+        g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: 'صورة: ' + text.slice(0, 120),
+                          imageUrl: img.url, usedModel: '', usedProvider: 'pollinations', free: true, ts: Date.now() });
+      } else if (mt === 'speak' || mt === 'transcribe') {
+        g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: 'أداة ' + (TOOL_TYPES[mt] || '') + ' — افتحها من تاب «الأدوات» عشان تستخدمها.', ts: Date.now() });
+      } else {
+        const out = await callModel(m, modelOf(m), m.instructions, contentsFor(g, m), state.settings.temperature, toolMax(m));
+        g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: out.text, usedModel: out.model, usedProvider: out.provider, free: out.free, fallback: out.fallback, substituted: out.substituted, ts: Date.now() });
+      }
     } catch (e) {
       g.messages.push({ role: 'tool', toolId: m.id, name: nameIn(g, m), text: '⚠️ ' + (e.message || 'حصل خطأ'), ts: Date.now(), error: true });
     }
@@ -1690,6 +2142,19 @@ document.addEventListener('click', e => {
   if (act === 'new-tool') { closeSheet(); nav('toolEdit', { editingId: null }); return; }
   if (act === 'new-tool-from-sheet') { closeSheet(); nav('toolEdit', { editingId: null }); return; }
   if (act === 'edit-tool') { nav('toolEdit', { editingId: id }); return; }
+  if (act === 'open-tool') { nav('tool', { toolId: id }); return; }
+  if (act === 'gen-image') { doGenImage(id); return; }
+  if (act === 'do-speak') { doSpeak(id); return; }
+  if (act === 'rec-audio') { toggleRecord(id); return; }
+  if (act === 'pick-audio') { const f = document.getElementById('f-audio'); if (f) f.click(); return; }
+  if (act === 'open-image') { openImage(decodeURIComponent(el.getAttribute('data-url') || '')); return; }
+  if (act === 'share-image') { shareImage(decodeURIComponent(el.getAttribute('data-url') || '')); return; }
+  if (act === 'copy-text') {
+    const txt = el.getAttribute('data-text') || '';
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast('اتنسخ')).catch(() => toast('مش قادر أنسخ'));
+    else toast('مش قادر أنسخ من المتصفح ده');
+    return;
+  }
   if (act === 'save-tool') { saveTool(); return; }
   if (act === 'del-tool') { deleteTool(ui.editingId); return; }
   if (act === 'confirm-del-tool') {
