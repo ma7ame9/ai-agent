@@ -202,7 +202,7 @@ window.AIAGENT_PWA = true;
 /* ================= AI Agent — core ================= */
 const LS_KEY = 'aiagent.v3';
 const LS_OLD = 'aiagent.v2';
-const APP_VERSION = '4.4.0';
+const APP_VERSION = '4.5.0';
 
 /* ---- providers (free-capable ones first) ---- */
 const PROVIDERS = {
@@ -295,12 +295,26 @@ const PROVIDERS = {
     ],
     chain: ['gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra', 'gpt-6-luna'],
     defaultModel: 'gpt-6.2-astra'
+  },
+  deepseek: {
+    id: 'deepseek', label: 'DeepSeek', kind: 'openai', base: 'https://api.deepseek.com',
+    keyHint: 'مفتاح DeepSeek (بيبدأ بـ sk-)',
+    keyUrl: 'https://platform.deepseek.com/api_keys',
+    keySteps: 'افتح platform.deepseek.com/api_keys ← سجّل دخول ← «Create API key» ← انسخ المفتاح',
+    freeLimits: 'مفيش طبقة مجانية ولا رصيد تجريبي معلن — الموديلين بمفلوس. الأسعار لكل مليون توكن: deepseek-flash المدخل 0.15 دولار والمخرج 0.60؛ deepseek-v4-pro المدخل 0.66 والمخرج 1.98. في وقت الذروة (01:00–04:00 و06:00–10:00 بتوقيت UTC، الاثنين للجمعة) السعر الضعف: flash 0.30 و1.20، وv4-pro 1.32 و3.96. المدخل المتكرر من الكاش أرخص بكتير. أقصى رد 384 ألف توكن، والسياق مليون. التفكير مقفول في البرنامج عشان الرد كله يطلع في المساحة المحددة.',
+    credits: 'deepseek',
+    models: [
+      { id: 'deepseek-flash', label: 'DeepSeek V4.1 Flash · بمفلوس · الأرخص (الافتراضي)', free: false },
+      { id: 'deepseek-v4-pro', label: 'DeepSeek V4 Pro · بمفلوس · الأقوى', free: false }
+    ],
+    chain: ['deepseek-flash', 'deepseek-v4-pro'],
+    defaultModel: 'deepseek-flash'
   }
 };
 
 const DEFAULT_STATE = {
   version: 5,
-  settings: { keys: { gemini: '', openai: '', anthropic: '', groq: '', openrouter: '' }, model: 'gemini-3.8-flash', temperature: 0.8, maxTokens: 4096, balance: {}, freeSubstitute: true },
+  settings: { keys: { gemini: '', openai: '', anthropic: '', groq: '', openrouter: '', deepseek: '' }, model: 'gemini-3.8-flash', temperature: 0.8, maxTokens: 4096, balance: {}, freeSubstitute: true },
   tools: [],    // { id, name, provider, model, instructions, createdAt }
   groups: []    // { id, name, toolIds:[], names:{toolId:name}, summaryToolId, messages:[] }
 };
@@ -498,7 +512,7 @@ function isFreeModel(provId, id) {
   const m = (p && p.models || []).filter(x => x.id === id)[0];
   return !!(m && m.free) || /:free$/.test(String(id)) || id === 'openrouter/free';
 }
-function fmtMoney(v) { const x = Number(v) || 0; return '$' + (Math.round(x * 100) / 100); }
+function fmtMoney(v, cur) { const x = Number(v) || 0; return (cur === 'CNY' ? '\u00a5' : '$') + (Math.round(x * 100) / 100).toFixed(2); }
 
 /* When a provider refuses for lack of credit and has no free model of its own,
    we borrow a free model from another provider the user already has a key for. */
@@ -541,6 +555,23 @@ async function fetchCredits(provId) {
   if (!p.credits) throw new Error('المزوّد ده مش بيعرض الرصيد من هنا.');
   const key = keyOf(provId);
   if (!key) throw new Error('حط مفتاح ' + p.label + ' الأول.');
+  if (p.credits === 'deepseek') {
+    const d = await httpJson(p.base + '/user/balance',
+      { headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' } }, provId);
+    const info = ((d && d.balance_infos) || [])[0] || {};
+    const bal = {
+      kind: 'deepseek', currency: info.currency || 'USD',
+      left: Number(info.total_balance || 0),
+      granted: Number(info.granted_balance || 0),
+      topped: Number(info.topped_up_balance || 0),
+      total: Number(info.topped_up_balance || 0) + Number(info.granted_balance || 0),
+      used: 0, available: !(d && d.is_available === false), at: Date.now()
+    };
+    state.settings.balance = state.settings.balance || {};
+    state.settings.balance[provId] = bal;
+    save();
+    return bal;
+  }
   const data = await httpJson(p.base + '/credits',
     { headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' } }, provId);
   const d = (data && data.data) || {};
@@ -692,7 +723,11 @@ async function callOpenAICompatible(provId, model, key, system, messages, temper
   const msgs = [];
   if (system && system.trim()) msgs.push({ role: 'system', content: system.trim() });
   (messages || []).forEach(m => msgs.push({ role: m.role === 'model' ? 'assistant' : 'user', content: m.text }));
-  const body = { model: model, messages: msgs, max_completion_tokens: clampTokens(maxTokens) };
+  // DeepSeek takes max_tokens (not max_completion_tokens) and thinks by default, which would eat the
+  // whole reply budget, so thinking is switched off and the budget goes to the answer.
+  const body = { model: model, messages: msgs };
+  if (provId === 'deepseek') { body.max_tokens = clampTokens(maxTokens); body.thinking = { type: 'disabled' }; }
+  else body.max_completion_tokens = clampTokens(maxTokens);
   if (Number(temperature) >= 0) body.temperature = Math.min(2, Number(temperature));
   const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
   if (provId === 'openrouter') {
@@ -959,7 +994,7 @@ function homeView() {
   }
   if (!anyKey()) {
     h += '<div class="card" style="border-color:rgba(255,200,87,.35);background:rgba(255,200,87,.06)">' +
-      '<div style="font-size:13.5px;line-height:1.7">محتاج مفتاح واحد على الأقل (Gemini أو OpenAI أو Claude أو Groq أو OpenRouter). <b style="color:var(--warn)">من غير مفتاح مفيش ردود.</b></div>' +
+      '<div style="font-size:13.5px;line-height:1.7">محتاج مفتاح واحد على الأقل (Gemini أو OpenAI أو Claude أو Groq أو OpenRouter أو DeepSeek). <b style="color:var(--warn)">من غير مفتاح مفيش ردود.</b></div>' +
       '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="go" data-view="settings">حط المفتاح</button>' +
       '<button class="btn ghost" data-act="keyhelp">هات مفتاح مجاني</button></div></div>';
   }
@@ -1222,7 +1257,11 @@ function settingsView() {
       const bal = (state.settings.balance || {})[k];
       h += '<div style="height:8px"></div><button class="btn wide ghost" data-act="check-credits" data-id="' + k + '">اعرف رصيدي</button>';
       let line = 'الرصيد بيبان هنا بعد ما تضغط «اعرف رصيدي».';
-      if (bal) {
+      if (bal && bal.kind === 'deepseek') {
+        line = 'الباقي: <b dir="ltr">' + esc(fmtMoney(bal.left, bal.currency)) + '</b>';
+        if (bal.granted > 0) line += ' · منهم <b dir="ltr">' + esc(fmtMoney(bal.granted, bal.currency)) + '</b> رصيد مجاني';
+        if (bal.available === false) line += '<br>DeepSeek بيقول الرصيد مش كفاية دلوقتي — اشحنه، أو سيب البديل المجاني شغال.';
+      } else if (bal) {
         line = 'الباقي: <b dir="ltr">' + esc(fmtMoney(bal.left)) + '</b> · شحنت ' + esc(fmtMoney(bal.total)) + ' واستخدمت ' + esc(fmtMoney(bal.used));
         if (bal.freeLimit) line += '<br>طلبات الموديلات المجانية النهاردة: <b dir="ltr">' + esc(String(bal.freeUsed || 0)) + '/' + esc(String(bal.freeLimit)) + '</b>';
       }
@@ -1504,7 +1543,7 @@ async function checkCredits(provId) {
   toast('بجيب رصيد ' + PROVIDERS[provId].label + '…');
   try {
     const bal = await fetchCredits(provId);
-    toast('الباقي: ' + fmtMoney(bal.left));
+    toast('الباقي: ' + fmtMoney(bal.left, bal.currency));
     render();
   } catch (e) {
     showError(e.message || 'مش قادر أجيب الرصيد', 'الرصيد');
