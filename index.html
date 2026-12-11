@@ -202,7 +202,7 @@ window.AIAGENT_PWA = true;
 /* ================= AI Agent — core ================= */
 const LS_KEY = 'aiagent.v3';
 const LS_OLD = 'aiagent.v2';
-const APP_VERSION = '4.3.0';
+const APP_VERSION = '4.4.0';
 
 /* ---- providers (free-capable ones first) ---- */
 const PROVIDERS = {
@@ -459,6 +459,7 @@ function nav(view, opts) {
   ui.view = view;
   ['groupId', 'toolId', 'editingId'].forEach(k => { if (opts[k] !== undefined) ui[k] = opts[k]; });
   ui.pending = [];
+  ui.draft = null;
   history.pushState({ view: view, groupId: ui.groupId, toolId: ui.toolId, editingId: ui.editingId }, '');
   render();
 }
@@ -469,6 +470,7 @@ window.addEventListener('popstate', e => {
   ui.toolId = st.toolId || null;
   ui.editingId = st.editingId || null;
   ui.pending = [];
+  ui.draft = null;
   closeSheet();
   render();
 });
@@ -1028,17 +1030,25 @@ function toolEditView() {
   const t = ui.editingId ? toolById(ui.editingId) : null;
   const isNew = !t;
   const avail = providersWithKey();
-  const provId = t ? (t.provider || 'gemini') : (avail[0] || 'gemini');
+  // ui.draft survives the re-render that a provider change triggers, so nothing typed is lost
+  // and the model list always belongs to the provider currently on screen.
+  const draft = ui.draft || null;
+  let provId = (draft && PROVIDERS[draft.provider]) ? draft.provider : (t ? (t.provider || 'gemini') : (avail[0] || 'gemini'));
+  if (!t && avail.length && avail.indexOf(provId) < 0) provId = avail[0];
   const prov = PROVIDERS[provId] || PROVIDERS.gemini;
-  const model = t ? modelOf(t) : defaultModelFor(provId);
+  const model = draft ? defaultModelFor(provId) : (t ? modelOf(t) : defaultModelFor(provId));
   const models = modelOptions(provId, prov, model);
+  const nameVal = draft ? draft.name : (t ? t.name : '');
+  const instrVal = draft ? draft.instr : (t ? (t.instructions || '') : '');
+  const maxtokVal = draft ? draft.maxtok : toolMax(t);
+  const customVal = draft ? draft.custom : '';
   let h = '<header class="hdr"><button class="iconbtn" data-act="back" aria-label="رجوع">→</button>' +
     '<div class="ttl"><h1>' + (isNew ? 'أداة جديدة' : 'تعديل الأداة') + '</h1>' +
     '<div class="sub">' + (isNew ? 'اسم من عندك + الأداة اللي ورا الاسم' : esc(t.name)) + '</div></div></header>' +
     '<div class="scroll">';
 
   h += '<div class="field"><label>اسم الأداة</label>' +
-    '<input class="inp" id="f-name" value="' + esc(t ? t.name : '') + '" placeholder="مثال: اسيستنت ماركتنج" autocomplete="off">' +
+    '<input class="inp" id="f-name" value="' + esc(nameVal) + '" placeholder="مثال: اسيستنت ماركتنج" autocomplete="off">' +
     '<div class="hint">ده الاسم الافتراضي. تقدر تغيّره جوّه كل مجموعة لوحدها.</div></div>';
 
   if (!avail.length && isNew) {
@@ -1064,15 +1074,15 @@ function toolEditView() {
   }
 
   h += '<div class="field"><label>أو اكتب اسم الموديل بنفسك (اختياري)</label>' +
-    '<input class="inp" id="f-model-custom" dir="ltr" placeholder="' + esc(prov.defaultModel) + '" autocomplete="off" spellcheck="false">' +
+    '<input class="inp" id="f-model-custom" dir="ltr" value="' + esc(customVal) + '" placeholder="' + esc(defaultModelFor(provId)) + '" autocomplete="off" spellcheck="false">' +
     '<div class="hint">لو الموديل مش في القايمة، اكتبه هنا — ده اللي هيتستخدم.</div></div>';
 
   h += '<div class="field"><label>أقصى طول للرد (توكنز)</label>' +
-    '<input class="inp" id="f-maxtok" type="number" inputmode="numeric" min="256" max="16384" step="256" value="' + toolMax(t) + '" dir="ltr">' +
+    '<input class="inp" id="f-maxtok" type="number" inputmode="numeric" min="256" max="16384" step="256" value="' + esc(String(maxtokVal)) + '" dir="ltr">' +
     '<div class="hint">٤٠٩٦ مناسب لمعظم الردود. كل ما تزوّده الرد يقدر يبقى أطول. OpenRouter بيحسب التكلفة على الرقم ده قبل ما يرد، فلو رصيدك قليل اختار رقم أصغر أو موديل مجاني.</div></div>';
 
   h += '<div class="field"><label>تعليمات ثابتة (اختياري)</label>' +
-    '<textarea class="inp" id="f-instr" placeholder="مثال: انت مساعد ماركتنج. ردودك قصيرة وعملية، وبلغة مصرية بسيطة.">' + esc(t ? t.instructions || '' : '') + '</textarea>' +
+    '<textarea class="inp" id="f-instr" placeholder="مثال: انت مساعد ماركتنج. ردودك قصيرة وعملية، وبلغة مصرية بسيطة.">' + esc(instrVal) + '</textarea>' +
     '<div class="hint">بتتبعت مع كل رسالة من الأداة دي.</div></div>';
 
   if (!isNew) {
@@ -1280,6 +1290,21 @@ function render() {
   }
   const imp = document.getElementById('f-import');
   if (imp) imp.addEventListener('change', onImportFile);
+
+  const provSel = document.getElementById('f-prov');
+  if (provSel) {
+    provSel.addEventListener('change', () => {
+      // keep what he already typed, then rebuild the screen for the newly chosen provider
+      ui.draft = {
+        provider: provSel.value,
+        name: val('f-name'),
+        instr: val('f-instr'),
+        maxtok: val('f-maxtok'),
+        custom: val('f-model-custom')
+      };
+      render();
+    });
+  }
 }
 
 function val(id) { const el = document.getElementById(id); return el ? el.value : ''; }
@@ -1289,8 +1314,13 @@ function back() { history.back(); }
 function saveTool() {
   const name = val('f-name').trim();
   const provider = val('f-prov') || 'gemini';
+  const prov = PROVIDERS[provider] || PROVIDERS.gemini;
   const custom = (val('f-model-custom') || '').trim();
-  const model = custom || val('f-model') || PROVIDERS[provider].defaultModel;
+  const known = (prov.models || []).map(m => m.id);
+  let picked = val('f-model');
+  // never save a model id that belongs to a different provider (a stale select)
+  if (!custom && known.indexOf(picked) < 0) picked = defaultModelFor(provider);
+  const model = custom || picked || defaultModelFor(provider);
   const instructions = val('f-instr').trim();
   const maxtok = clampTokens(val('f-maxtok'));
   if (!name) { toast('اكتب اسم الأداة الأول'); const f = document.getElementById('f-name'); if (f) f.focus(); return; }
@@ -1300,11 +1330,11 @@ function saveTool() {
     const t = toolById(ui.editingId);
     if (!t) { nav('tools'); return; }
     t.name = name; t.provider = provider; t.model = model; t.instructions = instructions; t.maxTokens = maxtok;
-    save(); toast('اتحفظ التعديل'); nav('tools', { editingId: null });
+    save(); ui.draft = null; toast('اتحفظ التعديل'); nav('tools', { editingId: null });
   } else {
     const t = { id: uid('t'), name: name, provider: provider, model: model, instructions: instructions, maxTokens: maxtok, createdAt: Date.now() };
     state.tools.push(t);
-    save(); toast('الأداة اتضافت');
+    save(); ui.draft = null; toast('الأداة اتضافت');
     nav('tools', { editingId: null });
   }
 }
