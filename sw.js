@@ -1,5 +1,5 @@
 /* AI Agent — service worker (app shell offline) */
-const CACHE = 'aiagent-v3-0-0';
+const CACHE = 'aiagent-v4-0-0';
 const ASSETS = [
   './',
   './index.html',
@@ -29,7 +29,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // API calls (Gemini) always go to the network, never cached.
+  // API calls (Gemini / OpenAI / Claude / Groq / OpenRouter) always go to the network, never cached.
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
